@@ -247,8 +247,35 @@ body.mobile.mirrorOn #board div:nth-child(n+7){ display:none; }
 #nowPlay{ position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 70px); transform:translateX(-50%); background:rgba(10,10,11,.8); border-left:2px solid var(--red); padding:6px 12px; font:600 12px var(--sans); color:var(--tx); opacity:0; transition:opacity .6s; pointer-events:none; white-space:nowrap; }
 #nowPlay.on{ opacity:1; }
 #freeHint{ display:flex; align-items:center; gap:10px; pointer-events:auto; } #freeHint.hidden{ display:none; }
+#orbitHint{ position:fixed; left:calc(env(safe-area-inset-left,0px) + 16px); bottom:calc(var(--footH) + 12px); z-index:2; pointer-events:none;
+  background:rgba(10,10,11,.68); border-left:2px solid var(--red); padding:5px 10px; font-size:11px; color:#bdbdc2; opacity:0; transition:opacity .3s ease; }
+#orbitHint.show{ opacity:1; }
+body.menu-orbit #c{ cursor:grab; }
+body.menu-orbit.dragging #c{ cursor:grabbing; }
 #freeExit{ background:var(--red); color:#fff; border:0; font:600 12px var(--sans); padding:7px 12px; cursor:pointer; white-space:nowrap; }
 body.mobile #freeHint span{ display:none; } body.mobile #freeExit{ font-size:14px; padding:10px 16px; }
+
+/* ---------- pré-corrida (paddock) ---------- */
+.tabs{ display:flex; gap:4px; }
+.tab{ flex:1; background:var(--p2); border:1px solid var(--line); border-bottom:2px solid transparent; padding:7px 8px; cursor:pointer; font-family:var(--cond); font-weight:600; font-size:14px; color:var(--mut); text-align:center; transition:border-color .15s, color .15s, background-color .15s; }
+.tab.on{ background:var(--p3); color:#fff; border-bottom-color:var(--red); }
+.tab:hover, .tab.focus{ border-color:var(--red); color:#fff; }
+.tbadge{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; vertical-align:0; border:1px solid rgba(0,0,0,.6); }
+.row.locked{ opacity:.48; }
+.row.locked .arr{ pointer-events:none; opacity:.35; }
+.tune-sub{ font-size:11px; color:var(--mut); display:block; line-height:1.25; margin-top:1px; }
+.grid-tbl{ width:100%; border-collapse:collapse; font-size:12px; }
+.grid-tbl td{ padding:5px 4px; border-bottom:1px solid var(--line); vertical-align:middle; }
+.grid-tbl tr.me td{ background:rgba(200,20,31,.28); color:#fff; font-weight:600; }
+.grid-tbl td.gp{ width:26px; font-family:var(--cond); font-weight:700; color:var(--mut); }
+.grid-tbl tr.me td.gp{ color:#fff; }
+.grid-tbl td.gc{ width:14px; }
+.grid-tbl u{ display:block; width:9px; height:9px; border:1px solid #000; }
+.grid-tbl td.gcar{ color:var(--mut); font-size:11px; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px; }
+.grid-tbl tr.me td.gcar{ color:#e6e6e6; }
+.pre-banner{ background:#141416; border-left:3px solid var(--red); padding:7px 10px; font-size:12px; color:#d0d0d4; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.pre-banner b{ font-family:var(--cond); font-size:15px; color:#fff; }
+@media (max-height:500px){ .tab{ padding:5px 6px; font-size:12px; } .grid-tbl{ font-size:11px; } }
 
 /* ---------- carregamento da corrida ---------- */
 #rLoad{ position:fixed; inset:0; background:#000; display:flex; align-items:center; justify-content:center; opacity:0; visibility:hidden; transition:opacity .45s ease, visibility 0s linear .45s; z-index:4;
@@ -349,6 +376,7 @@ body.touch #gearRow{ justify-content:center; } body.touch #spd{ font-size:32px; 
 <section id="strip"><div class="srow" id="rowA"></div><div class="srow" id="rowB"></div></section>
 <footer id="foot"><div id="ticker"><span id="tickText"></span></div><nav id="bar"></nav></footer>
 <div id="freeHint" class="hidden"><span>Câmera livre: arraste ou use as setas para girar, roda do mouse ou W/S para aproximar. Esc volta à pausa.</span><button id="freeExit">Sair da visão livre</button></div>
+<div id="orbitHint">Arraste no carro para girar a câmera · Roda do mouse aproxima</div>
 <div id="rotate"><b>Gire o aparelho</b><span>O Entusiasta é jogado na horizontal.</span></div>
 <div id="scanl"></div>
 <div id="loading"><div class="mark">Entusiasta</div><div id="loadSub">Carregando</div></div>
@@ -391,7 +419,7 @@ body.touch #gearRow{ justify-content:center; } body.touch #spd{ font-size:32px; 
   <div class="row nav" data-opt="line"><span class="lab">Linha de ajuda</span><span class="val"><button class="arr" data-d="-1">◀</button><span></span><button class="arr" data-d="1">▶</button></span></div>
   <p class="note" id="setNote"></p>
   <div class="list">
-    <button class="btn primary nav" data-act="start">Iniciar corrida</button>
+    <button class="btn primary nav" data-act="start" id="setupStartBtn">Ir para o Paddock</button>
     <button class="btn nav" data-act="toCar">Voltar</button>
   </div>
 </div></div>
@@ -504,6 +532,30 @@ body.touch #gearRow{ justify-content:center; } body.touch #spd{ font-size:32px; 
   <h2 id="genTitle"></h2>
   <div id="genBody" style="display:flex;flex-direction:column;gap:10px"></div>
   <div class="list" id="genBtns"></div>
+</div></div>
+
+<div class="scr" id="sPreRace"><div class="panel wide">
+  <p class="crumb" id="preCrumb">Paddock · Pré-corrida</p>
+  <h2 id="preTitle">Preparação no Paddock</h2>
+  <div class="pre-banner" id="preMeta"></div>
+  <div class="tabs" id="preTabs">
+    <button class="tab on nav" data-act="preTab" data-id="setup">Pneus e Ajustes</button>
+    <button class="tab nav" data-act="preTab" data-id="grid">Grid de Largada</button>
+  </div>
+  <div id="preTabSetup" style="display:flex;flex-direction:column;gap:7px">
+    <div class="specs" id="preStats"></div>
+    <div id="preRows" style="display:flex;flex-direction:column;gap:4px"></div>
+    <p class="note" id="preNote"></p>
+  </div>
+  <div id="preTabGrid" class="hidden" style="display:flex;flex-direction:column;gap:6px">
+    <p class="note" id="preGridNote"></p>
+    <table class="grid-tbl" id="preGridTbl"></table>
+  </div>
+  <div class="list" id="preBtns">
+    <button class="btn primary nav" data-act="preGo">Ir para a pista</button>
+    <button class="btn nav" data-act="preReset">Restaurar ajustes padrão</button>
+    <button class="btn nav" data-act="preBack">Voltar</button>
+  </div>
 </div></div>
 
 <div id="reveal" class="hidden">
@@ -1012,10 +1064,13 @@ function derive(spec) {
   const d = {};
   d.a = spec.wb * (1 - spec.wf); d.b = spec.wb * spec.wf;
   d.Iz = spec.mass * d.a * d.b * 1.15;
+  // ajustes de fine tuning (pré-corrida)
+  const gScale = spec.gearScale || 1;
+  const cdEff = spec.cd * (1 + (spec.aeroDrag || 0));
   // velocidade máxima teórica
   let v = 10; const P = spec.power * 1000 * (spec.ev ? 0.92 : 0.9);
-  for (let k = 0; k < 400; k++) { const need = (spec.cd * v * v + CROLL * v) * v; if (need > P) break; v += 0.25; }
-  d.vtop = spec.vlim ? Math.min(v, spec.vlim) : v;
+  for (let k = 0; k < 400; k++) { const need = (cdEff * v * v + CROLL * v) * v; if (need > P) break; v += 0.25; }
+  d.vtop = (spec.vlim ? Math.min(v, spec.vlim) : v) * (spec.ev ? 1 : lerp(1, gScale, 0.72));
   const n = spec.gears;
   const ratios = n === 6 ? [0.3, 0.45, 0.6, 0.74, 0.88, 1.0] : n === 5 ? [0.32, 0.5, 0.67, 0.84, 1.0] : [1];
   d.gearTop = ratios.map(r => r * d.vtop * 1.07);
@@ -1041,7 +1096,8 @@ function placeOnTrack(c, T, idx, lat) {
   locate(T, c.x, c.z, idx, c.loc); c.y = c.loc.y; c.s = c.loc.s; c.lat = c.loc.lat; c.prevS = c.s;
 }
 
-function tire(al, B) { return Math.sin(1.55 * Math.atan(B * al)); }
+// curva de pneu progressiva estilo simcade (Gran Turismo): pico firme sem queda brusca em ângulos maiores
+function tire(al, B) { return Math.sin(1.24 * Math.atan(B * al)); }
 
 function stepCar(c, inp, dt, T, env) {
   const S = c.spec, D = c.der;
@@ -1049,21 +1105,23 @@ function stepCar(c, inp, dt, T, env) {
   const alat = Math.abs(L.lat);
   const grass = alat > RW + CURB * 0.85;
   c.surf = grass ? 1 : 0; c.onCurb = alat > RW && alat < RW + CURB;
-  const mu = S.grip * (grass ? (T.offGrip || 0.62) : 1.0) * (env ? env.grip : 1) * (c.gripMul || 1);
+  const mu = S.grip * (grass ? (T.offGrip || 0.62) : 1.0) * (env ? env.grip : 1) * (c.gripMul || 1) * (c.compGrip || 1);
   const sh = Math.sin(c.h), ch = Math.cos(c.h);
   const fx = sh, fz = ch, lx = ch, lz = -sh;
   const vf = c.vx * fx + c.vz * fz, vl = c.vx * lx + c.vz * lz;
   const spd = Math.hypot(c.vx, c.vz);
-  // direção
-  const maxSt = Math.max(0.21, 0.62 / (1 + spd * 0.045));
-  c.delta += (inp.steer * maxSt - c.delta) * Math.min(1, dt * 14);
+  // direção progressiva sensível à velocidade (estável na arrancada e em alta, ágil em curvas lentas)
+  const maxSt = Math.max(0.165, 0.45 / (1 + spd * 0.05));
+  const steerTarget = inp.steer * maxSt;
+  const steerRate = Math.abs(steerTarget) < Math.abs(c.delta) ? 14 : 9.5;
+  c.delta += (steerTarget - c.delta) * Math.min(1, dt * steerRate);
   const dl = c.delta, cdl = Math.cos(dl), sdl = Math.sin(dl);
   const m = S.mass, a = D.a, b = D.b, Lw = S.wb, W = m * G;
-  const df = S.downforce * spd * spd;
-  const tr = S.cgh * 0.6 / Lw * m * c.ax; // transferência de carga (atenuada para o modo arcade)
+  const df = (S.downforce || 0) * spd * spd;
+  const tr = S.cgh * 0.48 / Lw * m * c.ax; // transferência de carga suavizada (simcade)
   let Nf = W * b / Lw - tr + df * 0.45;
   let Nr = W * a / Lw + tr + df * 0.55;
-  Nf = Math.max(Nf, 0.15 * W); Nr = Math.max(Nr, 0.15 * W);
+  Nf = Math.max(Nf, 0.18 * W); Nr = Math.max(Nr, 0.18 * W);
 
   let thr = inp.thr, brk = inp.brk;
   const hb = inp.hb || 0;
@@ -1072,6 +1130,8 @@ function stepCar(c, inp, dt, T, env) {
     if (brk > 0.5 && thr < 0.1 && Math.abs(vf) < 0.6) { c.revT += dt; if (c.revT > 0.35) c.reverse = true; } else c.revT = 0;
   } else if (thr > 0.1) { c.reverse = false; c.revT = 0; }
 
+  const launchScale = S.gearScale ? (1 / Math.pow(S.gearScale, 0.85)) : 1;
+  const launchCap = m * S.launch * launchScale;
   let Fdrive = 0;
   if (c.reverse) {
     Fdrive = vf > -7 ? -brk * m * 2.6 : 0;
@@ -1081,7 +1141,7 @@ function stepCar(c, inp, dt, T, env) {
     c.gear = 1;
     c.rpm = Math.abs(vf) / D.vtop * S.redline;
     const P = S.power * 1000 * 0.92;
-    Fdrive = thr * Math.min(P / Math.max(Math.abs(vf), 1), m * S.launch);
+    Fdrive = thr * Math.min(P / Math.max(Math.abs(vf), 1), launchCap);
     if (vf > D.vtop) Fdrive = 0;
   } else {
     if (c.gear < 1) c.gear = 1;
@@ -1103,52 +1163,94 @@ function stepCar(c, inp, dt, T, env) {
     let P = S.power * 1000 * 0.9 * (0.42 + 0.58 * Math.sin(x * Math.PI * 0.56));
     if (c.shiftT > 0) P *= 0.12;
     if (c.rpm > S.redline * 1.02) P *= 0.05; // corte de giro
-    Fdrive = thr * Math.min(P / Math.max(Math.abs(vf), 1), m * S.launch);
+    Fdrive = thr * Math.min(P / Math.max(Math.abs(vf), 1), launchCap);
   }
 
   Fdrive *= c.powMul || 1;
+  // controle de tração (TCS) estilo Gran Turismo: evita patinagem violenta na arrancada e em saídas de curva
+  const tcsLvl = c.ai ? 1 : (S.tcsLevel !== undefined ? S.tcsLevel : 1); // 0=desl, 1=suave, 2=forte
+  const maxF = mu * Nf, maxR = mu * Nr;
+  const vden = Math.max(Math.abs(vf), 4.5);
+  const aF0 = Math.atan2(vl + c.w * a, vden) - dl * (vf >= 0 ? 1 : -1);
+  const aR0 = Math.atan2(vl - c.w * b, vden);
+  if (Fdrive > 0 && hb < 0.1 && tcsLvl > 0) {
+    const steerFrac = clamp(Math.abs(dl) / Math.max(0.18, maxSt), 0, 1);
+    const slipFrac = clamp((Math.abs(aR0) - 0.06) / 0.22, 0, 1);
+    const tcsCap = tcsLvl === 2 ? 0.90 : 0.96;
+    const turnTrim = 1 - steerFrac * (tcsLvl === 2 ? 0.22 : 0.12) - slipFrac * (tcsLvl === 2 ? 0.35 : 0.22);
+    if (S.drive === 'FR') {
+      const lim = maxR * tcsCap * Math.max(0.55, turnTrim);
+      if (Fdrive > lim) Fdrive = lerp(Fdrive, lim, tcsLvl === 2 ? 0.9 : 0.72);
+    } else if (S.drive === 'FF') {
+      const lim = maxF * (tcsCap + 0.03);
+      if (Fdrive > lim) Fdrive = lerp(Fdrive, lim, tcsLvl === 2 ? 0.85 : 0.65);
+    } else {
+      const lim = (maxF + maxR) * tcsCap;
+      if (Fdrive > lim) Fdrive = lerp(Fdrive, lim, 0.75);
+    }
+  }
+
   let dF = 0, dR = 0;
   if (S.drive === 'FF') dF = Fdrive; else if (S.drive === 'FR') dR = Fdrive; else { dF = Fdrive * 0.4; dR = Fdrive * 0.6; }
   const sgn = vf >= 0 ? 1 : -1;
   const Fb = brk * mu * W * (S.brakeMul || 1);
-  const maxF = mu * Nf, maxR = mu * Nr;
-  // ABS simples: cada eixo freia até ~88% da aderência disponível
-  let bF = -sgn * Math.min(Fb * 0.68, maxF * 0.95), bR = -sgn * Math.min(Fb * 0.32, maxR * 0.6), hbR = -sgn * hb * mu * Nr * 0.85;
+  // balanço de freios ajustável no pré-corrida (padrão 68% dianteiro / 32% traseiro)
+  const bBias = clamp(0.68 + (S.brakeBal || 0) * 0.025, 0.54, 0.80);
+  // ABS simples: cada eixo freia com margem estável de aderência
+  let bF = -sgn * Math.min(Fb * bBias, maxF * 0.94), bR = -sgn * Math.min(Fb * (1 - bBias), maxR * 0.66), hbR = -sgn * hb * mu * Nr * 0.85;
   let holding = false;
   if (Math.abs(vf) < 0.5 && (brk > 0.05 || hb > 0.05) && !c.reverse && thr < 0.05) { bF = bR = hbR = 0; holding = true; }
   let FxF = dF + bF, FxR = dR + bR + hbR;
   const uF = Math.abs(FxF) / maxF, uR = Math.abs(FxR) / maxR;
-  if (uF > 1) FxF *= 0.92 / uF;
-  if (uR > 1) FxR *= 0.92 / uR;
-  // círculo de atrito suavizado (arcade): perde lateral com tração/frenagem, mas sem ficar arisco demais
-  const kF = Math.sqrt(Math.max(0.12, 1 - (0.78 * Math.min(uF, 1.25)) ** 2));
-  const kR = Math.sqrt(Math.max(0.12, 1 - (0.78 * Math.min(uR, 1.25)) ** 2)) * (1 - 0.55 * hb);
+  if (uF > 1) FxF *= 0.95 / uF;
+  if (uR > 1) FxR *= 0.95 / uR;
+  // círculo de atrito simcade: mantém aderência lateral confiável mesmo sob aceleração forte (exceto freio de mão)
+  const kF = Math.sqrt(Math.max(0.46, 1 - (0.56 * Math.min(uF, 1.15)) ** 2));
+  const kR = Math.sqrt(Math.max(0.50, 1 - (0.52 * Math.min(uR, 1.15)) ** 2)) * (1 - 0.80 * hb);
 
-  const vden = Math.max(Math.abs(vf), 4);
-  const aF = Math.atan2(vl + c.w * a, vden) - dl * sgn;
-  const aR = Math.atan2(vl - c.w * b, vden);
-  const FyF = -mu * Nf * kF * tire(aF, 8.5);
-  const FyR = -mu * Nr * 1.1 * kR * tire(aR, 12); // leve viés de estabilidade na traseira
+  const aF = aF0, aR = aR0;
+  // balanço de suspensão ajustável no pré-corrida (susBal > 0 = mais ágil, < 0 = mais estável)
+  const susBal = S.susBal || 0;
+  const frontBias = 1 + susBal * 0.018;
+  const rearBias = 1.15 - susBal * 0.018;
+  // redução suave da mordida dianteira se a traseira já estiver escapando na mesma direção (ASM)
+  const oversteer = (hb < 0.1) && (Math.sign(aR) === -Math.sign(dl)) && Math.abs(aR) > 0.10;
+  const asmFront = oversteer ? clamp(1 - (Math.abs(aR) - 0.10) * 1.4, 0.58, 1) : 1;
+  const FyF = -mu * Nf * frontBias * asmFront * kF * tire(aF, 7.2);
+  const FyR = -mu * Nr * rearBias * kR * tire(aR, 10.6);
 
   const dragMul = 1 - 0.4 * c.draft;
-  let Flong = FxF * cdl - FyF * sdl + FxR - S.cd * dragMul * vf * Math.abs(vf) - CROLL * vf;
+  const cdEff = S.cd * (1 + (S.aeroDrag || 0));
+  let Flong = FxF * cdl - FyF * sdl + FxR - cdEff * dragMul * vf * Math.abs(vf) - CROLL * vf;
   let Flat = FxF * sdl + FyF * cdl + FyR - 0.6 * vl * Math.abs(vl);
   if (grass && !T.urban) { Flong -= vf * m * 0.11; Flat -= vl * m * 0.15; }
   const along = fx * T.fx[L.i] + fz * T.fz[L.i];
   Flong -= m * G * T.slope[L.i] * along * 0.9;
-  const tau = a * (FyF * cdl + FxF * sdl) - b * FyR;
+  // braço de alavanca estabilizado para carros de motor traseiro/central na arrancada
+  const effA = Math.min(a, Lw * 0.52);
+  const effB = Lw - effA;
+  const tau = effA * (FyF * cdl + FxF * sdl) - effB * FyR;
 
   const axl = Flong / m, ayl = Flat / m;
   c.vx += (axl * fx + ayl * lx) * dt; c.vz += (axl * fz + ayl * lz) * dt;
   c.w += tau / D.Iz * dt;
-  // amortecimento de guinada (assistência arcade, maior quando a traseira escorrega)
-  const slideAssist = clamp(Math.abs(aR) - 0.22, 0, 0.6) * 1.6;
-  c.w *= 1 - Math.min(1, dt * (S.yawDamp + slideAssist));
-  if (spd < 4) {
-    const k = 1 - spd / 4;
+  // estabilidade ativa (ASM estilo Gran Turismo): amortece guinada excessiva sem travar drifts controlados
+  const susDamp = 1 + (S.susDamp || 0) * 0.07;
+  const beta = Math.atan2(vl, Math.max(Math.abs(vf), 4));
+  const slideAssist = (hb > 0.1 ? 0.35 : 2.6) * clamp(Math.abs(aR) - 0.12, 0, 0.7);
+  const spinGuard = (hb < 0.1 && Math.abs(beta) > 0.24) ? (Math.abs(beta) - 0.24) * 5.0 : 0;
+  const baseYawDamp = S.yawDamp * (hb > 0.1 ? 0.85 : 1.35) * susDamp;
+  c.w *= 1 - Math.min(1, dt * (baseYawDamp + slideAssist + spinGuard));
+  // força restauradora suave se o carro começar a rodar sem freio de mão (recuperação estilo GT)
+  if (hb < 0.1 && spd > 4 && Math.abs(beta) > 0.18) {
+    const rec = clamp((Math.abs(beta) - 0.18) * 3.2, 0, 1.8) * Math.sign(beta);
+    c.w -= rec * dt * 2.4;
+  }
+  if (spd < 5.5) {
+    const k = 1 - spd / 5.5;
     const wk = vf * Math.tan(dl) / Lw;
-    c.w += (wk - c.w) * Math.min(1, k * dt * 12);
-    const vl2 = c.vx * lx + c.vz * lz, f = Math.min(1, k * dt * 10);
+    c.w += (wk - c.w) * Math.min(1, k * dt * 14);
+    const vl2 = c.vx * lx + c.vz * lz, f = Math.min(1, k * dt * 12);
     c.vx -= lx * vl2 * f; c.vz -= lz * vl2 * f;
   }
   if (holding) { const f = Math.max(0, 1 - dt * 12); c.vx *= f; c.vz *= f; c.w *= f; }
@@ -1176,7 +1278,7 @@ function stepCar(c, inp, dt, T, env) {
   c.vf = vf; c.vl = vl; c.spd = spd;
   c.slipR = Math.abs(aR) * Math.min(1, spd / 8);
   c.slipF = Math.abs(aF) * Math.min(1, spd / 8);
-  c.spin = (uR > 1 && (S.drive !== 'FF') || uF > 1 && S.drive !== 'FR') && thr > 0.3 && spd < 25 ? 1 : 0;
+  c.spin = (uR > 0.98 && (S.drive !== 'FF') || uF > 0.98 && S.drive !== 'FR') && thr > 0.3 && spd < 25 ? 1 : 0;
   c.thr = thr; c.brk = inp.brk; c.hb = hb;
 }
 
@@ -1497,52 +1599,52 @@ TRACKS.forEach(t => { if (t.lvl === undefined) t.lvl = 1; });
 // País: pools de nomes de cor, modelos e engenheiros
 const POOLS = {
   BR: { col: ['Tietê', 'Ipanema', 'Cerrado', 'Pantanal', 'Mantiqueira', 'Jatobá', 'Itatiaia', 'Sertão', 'Ibirapuera', 'Jacarandá', 'Paraty', 'Iguaçu', 'Ilhabela', 'Caatinga'],
-    mdl: ['Uirapuru', 'Sabiá', 'Juriti', 'Carcará', 'Tucano', 'Arara', 'Buriti', 'Caiçara', 'Minuano', 'Aratu', 'Piracema', 'Guará', 'Jandaia', 'Siriema', 'Itapuã', 'Taquari', 'Jacuí', 'Potira', 'Coaraci', 'Jaci', 'Anhumas', 'Ubatuba', 'Iracema', 'Mandacaru'],
+    mdl: ['Uirapuru', 'Sabiá', 'Juriti', 'Carcará', 'Tucano', 'Arara', 'Buriti', 'Caiçara', 'Minuano', 'Aratu', 'Piracema', 'Guará', 'Jandaia', 'Siriema', 'Itapuã', 'Taquari', 'Jacuí', 'Potira', 'Coaraci', 'Jaci', 'Anhumas', 'Ubatuba', 'Iracema', 'Mandacaru', 'Tupinambá', 'Curió', 'Jaguatirica', 'Tapajós', 'Pindorama', 'Ipanema', 'Guaraná', 'Xavante', 'Pajé', 'Aruanã', 'Marajó', 'Capibaribe', 'Macaúba', 'Bandeira', 'Gavião', 'Tamoio'],
     fn: ['Roberto', 'Cláudia', 'Mário', 'Luciana', 'Eduardo', 'Fernanda', 'Sérgio', 'Helena', 'Gilberto', 'Tatiana', 'Wagner', 'Renata'], ln: ['Almeida', 'Bastos', 'Carvalho', 'Duarte', 'Esteves', 'Fontana', 'Gouveia', 'Lacerda', 'Macedo', 'Nogueira', 'Pimentel', 'Rezende', 'Teixeira', 'Vilela'] },
   IT: { col: ['Etna', 'Toscana', 'Riviera', 'Dolomiti', 'Vesúvio', 'Capri', 'Siena', 'Amalfi', 'Lombardia', 'Ligúria'],
-    mdl: ['Ardente', 'Bora', 'Strada', 'Fulmine', 'Lampo', 'Sfida', 'Duetto', 'Spirito', 'Brezza', 'Tifone', 'Sirena', 'Orizzonte', 'Rapido', 'Stella', 'Leggera', 'Tempesta', 'Vela', 'Freccia'],
+    mdl: ['Ardente', 'Bora', 'Strada', 'Fulmine', 'Lampo', 'Sfida', 'Duetto', 'Spirito', 'Brezza', 'Tifone', 'Sirena', 'Orizzonte', 'Rapido', 'Stella', 'Leggera', 'Tempesta', 'Vela', 'Freccia', 'Scatto', 'Saetta', 'Tramontana', 'Libeccio', 'Maestrale', 'Grecale', 'Ghibli', 'Levante', 'Folgore', 'Vampa', 'Zefiro', 'Vortice'],
     fn: ['Giulio', 'Chiara', 'Marco', 'Federica', 'Luca', 'Valentina', 'Paolo', 'Silvia', 'Enrico', 'Sara'], ln: ['Bellini', 'Castelli', 'De Santis', 'Ferraro', 'Galli', 'Lombardi', 'Moretti', 'Rinaldi', 'Sartori', 'Villa'] },
   US: { col: ['Mojave', 'Sierra', 'Detroit', 'Yukon', 'Dakota', 'Nevada', 'Montana', 'Ozark', 'Shasta', 'Laredo'],
-    mdl: ['Ridgeback', 'Starliner', 'Outrider', 'Lonestar', 'Ironhide', 'Coyote', 'Sidewinder', 'Harbor', 'Highline', 'Bayou', 'Copperhead', 'Juniper', 'Granite', 'Prairie', 'Sentinel', 'Redline'],
+    mdl: ['Ridgeback', 'Starliner', 'Outrider', 'Lonestar', 'Ironhide', 'Coyote', 'Sidewinder', 'Harbor', 'Highline', 'Bayou', 'Copperhead', 'Juniper', 'Granite', 'Prairie', 'Sentinel', 'Redline', 'Mustangue', 'Canyon', 'Trailblazer', 'Maverick', 'Bighorn', 'Rattler', 'Wildcat', 'Timberline', 'Sunburst', 'Silverado', 'Badlands', 'Vanguard', 'Laramie', 'Overland', 'Fairlane', 'Thunderbird'],
     fn: ['Howard', 'Linda', 'Frank', 'Susan', 'Walter', 'Karen', 'Dean', 'Grace', 'Carl', 'Emily'], ln: ['Bennett', 'Collins', 'Harper', 'Kowalski', 'Miller', 'Price', 'Reynolds', 'Sullivan', 'Turner', 'Walsh'] },
   JP: { col: ['Sakura', 'Fuji', 'Kyoto', 'Hokkaido', 'Nara', 'Okinawa', 'Kaminari', 'Yuki', 'Kumo', 'Kaze'],
-    mdl: ['Hayate', 'Kirin', 'Tsubasa', 'Shiden', 'Raijin', 'Sora', 'Hikari', 'Kaede', 'Asahi', 'Mizuki', 'Ginga', 'Hotaru', 'Kaito', 'Tenku', 'Hibiki', 'Akane', 'Fubuki', 'Seiryu'],
+    mdl: ['Hayate', 'Kirin', 'Tsubasa', 'Shiden', 'Raijin', 'Sora', 'Hikari', 'Kaede', 'Asahi', 'Mizuki', 'Ginga', 'Hotaru', 'Kaito', 'Tenku', 'Hibiki', 'Akane', 'Fubuki', 'Seiryu', 'Arashi', 'Kagero', 'Suisei', 'Mikado', 'Suzaku', 'Genbu', 'Byakko', 'Shinobi', 'Kurogane', 'Katsura', 'Tsukimi', 'Yamato', 'Hokuto', 'Tatsumi', 'Natsuki', 'Kageri', 'Homura', 'Kazehaya', 'Ryusei', 'Shirogane', 'Akatsuki', 'Minato', 'Satsuki', 'Aoba'],
     fn: ['Hiroshi', 'Yuko', 'Kenji', 'Aiko', 'Takumi', 'Naomi', 'Satoshi', 'Emi', 'Ryo', 'Mai'], ln: ['Fujiwara', 'Hamada', 'Ishikawa', 'Kobayashi', 'Matsumoto', 'Nakano', 'Ogawa', 'Sato', 'Tanaka', 'Yoshida'] },
   CN: { col: ['Jade', 'Lótus', 'Yangtzé', 'Hangzhou', 'Seda', 'Bambu', 'Lanterna', 'Gobi', 'Pérola', 'Tianshan'],
-    mdl: ['Fenghuang', 'Longwei', 'Xingyun', 'Tianlong', 'Huaxia', 'Jinlong', 'Baihu', 'Qilin', 'Lanshan', 'Yunfei', 'Haixing', 'Tianyi', 'Shanhai', 'Mingyue'],
+    mdl: ['Fenghuang', 'Longwei', 'Xingyun', 'Tianlong', 'Huaxia', 'Jinlong', 'Baihu', 'Qilin', 'Lanshan', 'Yunfei', 'Haixing', 'Tianyi', 'Shanhai', 'Mingyue', 'Zhaoyang', 'Qinglong', 'Feilong', 'Baolong', 'Yulong', 'Xuanwu', 'Hongqi', 'Jinyun', 'Lingyun', 'Xinghai', 'Chaoyang', 'Jianfeng', 'Kunlun'],
     fn: ['Wei', 'Li Na', 'Jun', 'Mei', 'Hao', 'Xiu', 'Bo', 'Ling', 'Tao', 'Yan'], ln: ['Chen', 'Huang', 'Liu', 'Ma', 'Sun', 'Wang', 'Xu', 'Yang', 'Zhang', 'Zhou'] },
   FR: { col: ['Provença', 'Bordeaux', 'Lavanda', 'Côte d’Azur', 'Champagne', 'Normandia', 'Sena', 'Alpes', 'Lyon', 'Bretanha'],
-    mdl: ['Mistral', 'Étoile', 'Cévennes', 'Azur', 'Boréal', 'Ondine', 'Iris', 'Camargue', 'Vendôme', 'Pavane', 'Nocturne', 'Zéphyr', 'Rivage', 'Lumen'],
+    mdl: ['Mistral', 'Étoile', 'Cévennes', 'Azur', 'Boréal', 'Ondine', 'Iris', 'Camargue', 'Vendôme', 'Pavane', 'Nocturne', 'Zéphyr', 'Rivage', 'Lumen', 'Solstice', 'Mirage', 'Alizé', 'Éclair', 'Faucon', 'Gavotte', 'Autan', 'Vermeil', 'Caravelle', 'Dauphin', 'Roussillon', 'Luberon', 'Vercors', 'Floréal'],
     fn: ['Étienne', 'Claire', 'Julien', 'Sophie', 'Olivier', 'Camille', 'Thierry', 'Amélie', 'Bruno', 'Lucie'], ln: ['Arnaud', 'Blanc', 'Chevalier', 'Dupont', 'Fournier', 'Garnier', 'Lefèvre', 'Mercier', 'Rousseau', 'Vidal'] },
   DE: { col: ['Baviera', 'Reno', 'Floresta Negra', 'Elba', 'Hanôver', 'Danúbio', 'Harz', 'Mosela', 'Báltico', 'Kiel'],
-    mdl: ['Falke', 'Sturm', 'Blitz', 'Adler', 'Feldberg', 'Nordlicht', 'Kompass', 'Polaris', 'Eiger', 'Kranich', 'Rennsport', 'Fernweh', 'Weser', 'Brocken', 'Zugspitze'],
+    mdl: ['Falke', 'Sturm', 'Blitz', 'Adler', 'Feldberg', 'Nordlicht', 'Kompass', 'Polaris', 'Eiger', 'Kranich', 'Rennsport', 'Fernweh', 'Weser', 'Brocken', 'Zugspitze', 'Habicht', 'Greif', 'Donner', 'Taunus', 'Spessart', 'Rheingold', 'Albatros', 'Zeppelin', 'Silberpfeil', 'Bussard', 'Bergwind', 'Nebelhorn', 'Watzmann', 'Boreas', 'Eisvogel'],
     fn: ['Klaus', 'Ingrid', 'Matthias', 'Petra', 'Stefan', 'Ute', 'Jürgen', 'Anja', 'Dieter', 'Katrin'], ln: ['Becker', 'Fischer', 'Hartmann', 'Krüger', 'Lange', 'Neumann', 'Richter', 'Schäfer', 'Vogel', 'Wolff'] },
   KR: { col: ['Hallasan', 'Jeju', 'Busan', 'Seul', 'Namsan', 'Rio Han', 'Gyeong', 'Taebaek', 'Ulsan', 'Jiri'],
-    mdl: ['Haneul', 'Byeol', 'Baram', 'Nuri', 'Gaon', 'Hana', 'Mirae', 'Saebyeok', 'Doori', 'Arum', 'Bitna', 'Sora'],
+    mdl: ['Haneul', 'Byeol', 'Baram', 'Nuri', 'Gaon', 'Hana', 'Mirae', 'Saebyeok', 'Doori', 'Arum', 'Bitna', 'Noeul', 'Darae', 'Garam', 'Maru', 'Bada', 'Duri', 'Sori', 'Haesol', 'Yeoreum', 'Narae', 'Seorim', 'Gyeoul', 'Pureun', 'Cheong'],
     fn: ['Ji-ho', 'Seo-yeon', 'Min-jun', 'Ha-eun', 'Dong-hyun', 'Ye-jin', 'Sung-min', 'Su-bin'], ln: ['Kim', 'Lee', 'Park', 'Choi', 'Jung', 'Kang', 'Yoon', 'Han'] },
   UK: { col: ['Cornualha', 'Highlands', 'Tâmisa', 'Windsor', 'Brighton', 'Oxford', 'Kent', 'Snowdonia', 'Mersey', 'Ascot'],
-    mdl: ['Regent', 'Wyvern', 'Kingfisher', 'Thorne', 'Hawthorn', 'Albion', 'Sabre', 'Monarch', 'Ember', 'Fenwick', 'Mallard', 'Downs', 'Kestrel'],
+    mdl: ['Regent', 'Wyvern', 'Kingfisher', 'Thorne', 'Hawthorn', 'Albion', 'Sabre', 'Monarch', 'Ember', 'Fenwick', 'Mallard', 'Downs', 'Spitfire', 'Cotswold', 'Gryphon', 'Sovereign', 'Wessex', 'Cromwell', 'Falmouth', 'Brampton', 'Sterling', 'Harrier'],
     fn: ['Oliver', 'Charlotte', 'James', 'Imogen', 'Henry', 'Harriet', 'Edward', 'Philippa', 'George', 'Alice'], ln: ['Ashworth', 'Blackwood', 'Cartwright', 'Davies', 'Ellis', 'Fairbairn', 'Hughes', 'Pemberton', 'Thornton', 'Whitfield'] },
   SE: { col: ['Fiorde', 'Lapônia', 'Gotemburgo', 'Aurora', 'Bétula', 'Geada', 'Báltico', 'Upsala', 'Granito', 'Lago'],
-    mdl: ['Fjäll', 'Norrsken', 'Vinter', 'Skog', 'Isberg', 'Kvarts', 'Ljus', 'Storm', 'Älv', 'Fyr'],
+    mdl: ['Fjäll', 'Norrsken', 'Vinter', 'Skog', 'Isberg', 'Kvarts', 'Ljus', 'Storm', 'Älv', 'Fyr', 'Klippa', 'Snöfall', 'Vind', 'Fjord'],
     fn: ['Lars', 'Ingrid', 'Anders', 'Karin', 'Erik', 'Maja', 'Nils', 'Elin'], ln: ['Andersson', 'Berg', 'Eklund', 'Holm', 'Lindqvist', 'Nyström', 'Sjöberg', 'Wallin'] },
   ES: { col: ['Andaluzia', 'Sevilha', 'Catalunha', 'Navarra', 'Mancha', 'Galícia', 'Ibiza', 'Valência', 'Toledo', 'Bilbao'],
-    mdl: ['Brío', 'Toro', 'Alma', 'Solera', 'Duende', 'Rayo', 'Altamira', 'Fuego', 'Marea', 'Cierzo'],
+    mdl: ['Brío', 'Toro', 'Alma', 'Solera', 'Duende', 'Rayo', 'Altamira', 'Fuego', 'Marea', 'Cierzo', 'Tramuntana', 'Alba', 'Alcázar'],
     fn: ['Javier', 'Lucía', 'Carlos', 'Marta', 'Álvaro', 'Elena', 'Pablo', 'Inés'], ln: ['Álvarez', 'Castro', 'Delgado', 'Herrera', 'Iglesias', 'Navarro', 'Ortega', 'Vega'] },
   CH: { col: ['Matterhorn', 'Engadina', 'Lucerna', 'Genebra', 'Davos', 'Glaciar', 'Edelweiss', 'Ticino', 'Jura', 'Aletsch'],
     mdl: ['Gipfel', 'Alpin', 'Firn', 'Grat', 'Säntis', 'Föhn', 'Lawine', 'Rigi', 'Bernina'],
     fn: ['Reto', 'Corinne', 'Urs', 'Nadja', 'Beat', 'Simone'], ln: ['Brunner', 'Frei', 'Gerber', 'Keller', 'Meier', 'Steiner'] },
   IN: { col: ['Monção', 'Ganges', 'Goa', 'Kerala', 'Açafrão', 'Rajastão', 'Himalaia', 'Deccan', 'Bengala', 'Malabar'],
-    mdl: ['Vayu', 'Agni', 'Surya', 'Tara', 'Garuda', 'Nila', 'Kavya', 'Prana', 'Megha'],
+    mdl: ['Vayu', 'Agni', 'Surya', 'Tara', 'Garuda', 'Nila', 'Kavya', 'Prana', 'Megha', 'Tejas', 'Shakti', 'Indra', 'Kiran', 'Aakash'],
     fn: ['Arjun', 'Priya', 'Rahul', 'Ananya', 'Vikram', 'Meera'], ln: ['Iyer', 'Kapoor', 'Mehta', 'Nair', 'Rao', 'Sharma'] },
   CZ: { col: ['Boêmia', 'Morávia', 'Vltava', 'Praga', 'Cristal', 'Brno', 'Šumava', 'Ostrava', 'Olomouc', 'Krkonoše'],
-    mdl: ['Sokol', 'Orlík', 'Jiskra', 'Hvězda', 'Rarach', 'Lipa', 'Kamzík', 'Vltava'],
+    mdl: ['Sokol', 'Orlík', 'Jiskra', 'Hvězda', 'Rarach', 'Lipa', 'Kamzík', 'Vltava', 'Blesk', 'Vítr', 'Krakonoš', 'Slunce', 'Orel', 'Skála'],
     fn: ['Jan', 'Petra', 'Tomáš', 'Lenka', 'Pavel', 'Jana'], ln: ['Dvořák', 'Horák', 'Kovář', 'Novák', 'Procházka', 'Svoboda'] },
   PL: { col: ['Vístula', 'Cracóvia', 'Báltico', 'Tatra', 'Gdańsk', 'Masúria', 'Varsóvia', 'Âmbar', 'Silésia', 'Poznań'],
-    mdl: ['Sokół', 'Burza', 'Iskra', 'Wicher', 'Orzeł', 'Bursztyn', 'Zorza', 'Grom'],
+    mdl: ['Orkan', 'Burza', 'Iskra', 'Wicher', 'Orzeł', 'Bursztyn', 'Zorza', 'Grom', 'Błysk', 'Jastrząb', 'Żubr', 'Piorun', 'Halny', 'Wilk'],
     fn: ['Piotr', 'Agnieszka', 'Tomasz', 'Magdalena', 'Krzysztof', 'Ewa'], ln: ['Kowalczyk', 'Lewandowski', 'Mazur', 'Nowak', 'Wiśniewski', 'Zieliński'] },
   AR: { col: ['Pampa', 'Patagônia', 'Mendoza', 'Córdoba', 'Andes', 'Prata', 'Salta', 'Fueguino', 'Tango', 'Iguazú'],
-    mdl: ['Gaucho', 'Puelche', 'Ñandú', 'Zonda', 'Tero', 'Calchaquí', 'Pampero', 'Ombú', 'Cóndor', 'Yaguareté'],
+    mdl: ['Gaucho', 'Puelche', 'Ñandú', 'Zonda', 'Tero', 'Calchaquí', 'Pampero', 'Ombú', 'Cóndor', 'Yaguareté', 'Sudestada', 'Chaja', 'Hornero', 'Puma', 'Quebracho', 'Huemul', 'Chañar', 'Guanaco', 'Aconcagua', 'Nahuel', 'Algarrobo'],
     fn: ['Martín', 'Florencia', 'Diego', 'Valeria', 'Gustavo', 'Paula'], ln: ['Acosta', 'Benítez', 'Ferreyra', 'Giménez', 'Medina', 'Quiroga'] }
 };
 const COUNTRY_NAME = { BR: 'Brasil', IT: 'Itália', US: 'Estados Unidos', JP: 'Japão', CN: 'China', FR: 'França', DE: 'Alemanha', KR: 'Coreia do Sul', UK: 'Reino Unido', SE: 'Suécia', ES: 'Espanha', CH: 'Suíça', IN: 'Índia', CZ: 'República Tcheca', PL: 'Polônia', AR: 'Argentina' };
@@ -1634,9 +1736,14 @@ for (const id in OLD_BRAND_META) {
 }
 BRANDS.stock = { name: 'Stock Car', country: 'Brasil', cc: 'BR', style: 'stock', logo: 9, plant: 'categoria monomarca', origin: 'Categoria de turismo com carros de mesma potência. A diferença está na pilotagem e na pintura.', colors: [] };
 
-// gera os modelos
+// gera os modelos (garante nomes-base únicos globalmente entre todas as marcas)
 (function genCars() {
+  const normName = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   const used = new Set(CARS.map(c => c.model));
+  const usedBase = new Set([
+    ...CARS.map(c => normName(c.model.split(' ')[0])),
+    'besouro', 'pocket', 'aria', 'cascavel', 'comet', 'berlinetta', 'gt', 'griff', '6s', 'serpente', 'stock'
+  ]);
   const brandIds = Object.keys(BRANDS).filter(b => b !== 'stock');
   const TARGET = 300;
   const per = {}; let left = TARGET - CARS.length;
@@ -1648,9 +1755,28 @@ BRANDS.stock = { name: 'Stock Car', country: 'Brasil', cc: 'BR', style: 'stock',
   let total = brandIds.reduce((a, b) => a + per[b], 0);
   while (CARS.length + total > TARGET) { const b = brandIds[total % brandIds.length]; if (per[b] > 3) { per[b]--; total--; } else total -= 0; if (brandIds.every(x => per[x] <= 3)) break; }
   while (CARS.length + total < TARGET) { per[brandIds[total % brandIds.length]]++; total++; }
+  // pool embaralhado por país para distribuir nomes exclusivos sem repetição entre marcas
+  const poolAvail = {};
+  for (const cc in POOLS) {
+    const prng = mulberry32([...cc].reduce((a, c) => a * 31 + c.charCodeAt(0), 17) + 521);
+    poolAvail[cc] = POOLS[cc].mdl.slice().sort(() => prng() - 0.5).filter(nm => !usedBase.has(normName(nm)));
+  }
+  const takeUniqueBase = (cc, brandName, k) => {
+    const arr = poolAvail[cc] || [];
+    while (arr.length) {
+      const cand = arr.shift();
+      const nk = normName(cand);
+      if (!usedBase.has(nk)) { usedBase.add(nk); return cand; }
+    }
+    // fallback determinístico exclusivo da marca caso o pool acabe
+    const code = brandName.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() || 'GT';
+    let idx = 100 + k * 10;
+    while (usedBase.has(normName(code + idx))) idx += 5;
+    usedBase.add(normName(code + idx));
+    return code + '-' + idx;
+  };
   for (const b of brandIds) {
     const B = BRANDS[b], S = STYLES[B.style], P = POOLS[B.cc], rng = mulberry32([...b].reduce((a, c) => a * 17 + c.charCodeAt(0), 3) + 991);
-    const names = P.mdl.slice().sort(() => rng() - 0.5);
     for (let k = 0; k < per[b]; k++) {
       const cls = pickW(rng, S.cls);
       let body = pickW(rng, S.body);
@@ -1674,9 +1800,9 @@ BRANDS.stock = { name: 'Stock Car', country: 'Brasil', cc: 'BR', style: 'stock',
       if (ev) year = Math.max(year, 2014 + Math.round(rng() * 11));
       year = Math.max(year, Math.min(2024, (B.founded || 1900) + 2));
       const cyl = ev ? 0 : power < 60 ? (rng() < 0.4 ? 3 : 4) : power < 140 ? 4 : power < 230 ? (rng() < 0.5 ? 4 : 6) : power < 340 ? (rng() < 0.4 ? 6 : 8) : (rng() < 0.6 ? 8 : 12);
-      let base = names[k % names.length]; let model = base;
+      const base = takeUniqueBase(B.cc, B.name, k);
       const trim = ev ? (cls === 'A' || cls === 'B' ? 'e-Performance' : 'EV') : TRIMS[cls][Math.floor(rng() * TRIMS[cls].length)];
-      model = base + ' ' + trim; let n = 2; while (used.has(model)) model = base + ' ' + trim + ' ' + (n++);
+      let model = base + ' ' + trim; let n = 2; while (used.has(model)) model = base + ' ' + trim + ' ' + (n++);
       used.add(model);
       const wb = { hatch: 2.45, sedan: 2.62, wagon: 2.6, coupe: 2.55, roadster: 2.3, sport: 2.62, crossover: 2.7, pickup: 2.95 }[body] + (rng() - 0.5) * 0.15;
       const wf = drive === 'FF' ? 0.6 + rng() * 0.03 : body === 'sport' ? 0.42 + rng() * 0.04 : drive === 'FR' ? 0.52 + rng() * 0.04 : 0.55 + rng() * 0.05;
@@ -2068,6 +2194,69 @@ function buildEnv() {
   return E;
 }
 
+// ================= UTILITÁRIOS DE TERRENO E FUNDAÇÕES =================
+function makeTerrainSampler(geo, fallback) {
+  const pos = geo.attributes.position, p = geo.parameters;
+  const W = p.width, H = p.height, nx = p.widthSegments, nz = p.heightSegments, cols = nx + 1;
+  const x0 = pos.getX(0), z0 = pos.getZ(0), dx = W / nx, dz = H / nz;
+  return function sample(x, z) {
+    const fx = (x - x0) / dx, fz = (z - z0) / dz;
+    const ix = Math.floor(fx), iz = Math.floor(fz);
+    if (ix < 0 || ix >= nx || iz < 0 || iz >= nz) return fallback ? fallback(x, z) : 0;
+    const u = fx - ix, v = fz - iz, i00 = iz * cols + ix;
+    const y00 = pos.getY(i00), y10 = pos.getY(i00 + 1), y01 = pos.getY(i00 + cols), y11 = pos.getY(i00 + cols + 1);
+    return u + v <= 1 ? y00 + u * (y10 - y00) + v * (y01 - y00) : y11 + (1 - u) * (y01 - y11) + (1 - v) * (y10 - y11);
+  };
+}
+function clampTerrainToRoad(geo, T) {
+  const pos = geo.attributes.position, p = geo.parameters;
+  const W = p.width, H = p.height, nx = p.widthSegments, nz = p.heightSegments, cols = nx + 1;
+  const x0 = pos.getX(0), z0 = pos.getZ(0), dx = W / nx, dz = H / nz;
+  const N = T.N, lats = [-WALL - 1.5, -RW - CURB, -RW, 0, RW, RW + CURB, WALL + 1.5];
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < N; i++) {
+      for (let li = 0; li < lats.length; li++) {
+        const lat = lats[li], x = T.px[i] + T.lx[i] * lat, z = T.pz[i] + T.lz[i] * lat;
+        const fx = (x - x0) / dx, fz = (z - z0) / dz;
+        const ix = Math.floor(fx), iz = Math.floor(fz);
+        if (ix < 0 || ix >= nx || iz < 0 || iz >= nz) continue;
+        const cap = surfY(T, i, clamp(lat, -WALL, WALL)) - 0.42;
+        const i00 = iz * cols + ix;
+        const ids = [i00, i00 + 1, i00 + cols, i00 + cols + 1];
+        for (let k = 0; k < 4; k++) {
+          const vi = ids[k];
+          if (pos.getY(vi) > cap) pos.setY(vi, cap);
+        }
+      }
+    }
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+}
+function footprintMinY(sampleH, x, z, w, d, ry) {
+  const c = sampleH(x, z), hx = w * 0.5, hz = d * 0.5, cs = Math.cos(ry || 0), sn = Math.sin(ry || 0);
+  let mn = c, mx = c;
+  const pts = [[-hx, -hz], [hx, -hz], [-hx, hz], [hx, hz], [0, -hz], [0, hz], [-hx, 0], [hx, 0]];
+  for (let k = 0; k < pts.length; k++) {
+    const wx = x + pts[k][0] * cs + pts[k][1] * sn, wz = z - pts[k][0] * sn + pts[k][1] * cs;
+    const y = sampleH(wx, wz);
+    if (y < mn) mn = y;
+    if (y > mx) mx = y;
+  }
+  return { center: c, min: mn, max: mx };
+}
+function anchorLandmark(g, sampleH, x, z, ry, w, d) {
+  const fp = footprintMinY(sampleH, x, z, w || 18, d || 18, ry || 0);
+  g.position.y = fp.center;
+  const drop = fp.center - fp.min;
+  if (drop > 0.35) {
+    const h = drop + 2.5;
+    const base = new THREE.Mesh(new THREE.BoxGeometry((w || 18) * 0.92, h, (d || 18) * 0.92), toon(0x6e6c66));
+    base.position.set(0, -h / 2 + 0.15, 0);
+    g.add(base);
+  }
+}
+
 // ================= CONSTRUÇÃO DO MUNDO =================
 function buildWorld(T, def) {
   const W = { group: new THREE.Group(), sprites: [], chunks: [] };
@@ -2125,6 +2314,7 @@ function buildWorld(T, def) {
   };
 
   // ---------- TERRENO ----------
+  let meshH = terrainH;
   {
     const SIZE = 2400, RES = 150;
     const geo = new THREE.PlaneGeometry(SIZE, SIZE, RES, RES);
@@ -2146,7 +2336,9 @@ function buildWorld(T, def) {
       cols[v * 3] = c[0] * nv; cols[v * 3 + 1] = c[1] * nv; cols[v * 3 + 2] = c[2] * nv;
     }
     geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    geo.computeVertexNormals();
+    clampTerrainToRoad(geo, T);
+    meshH = makeTerrainSampler(geo, terrainH);
+    W.terrainH = meshH;
     const m = new THREE.Mesh(geo, toon(0xffffff, { vertexColors: true }));
     W.group.add(m);
   }
@@ -2549,8 +2741,9 @@ function buildCity(T, def) {
   const inSea = (x, z, m) => !!sea && sea(x, z) > -(m || 28);
 
   // chão
+  let meshH = groundH;
   {
-    const SIZE = Math.max(bx1 - bx0, bz1 - bz0) + 1000, RES = Math.min(200, Math.ceil(SIZE / 13));
+    const SIZE = Math.max(bx1 - bx0, bz1 - bz0) + 1000, RES = Math.min(220, Math.ceil(SIZE / 12));
     const geo = new THREE.PlaneGeometry(SIZE, SIZE, RES, RES); geo.rotateX(-Math.PI / 2); geo.translate(CX, 0, CZ);
     const pos = geo.attributes.position, cols = new Float32Array(pos.count * 3);
     for (let v = 0; v < pos.count; v++) {
@@ -2562,7 +2755,10 @@ function buildCity(T, def) {
       const n = 0.9 + vnoise(x * 0.05, z * 0.05) * 0.2;
       cols[v * 3] = c[0] * n; cols[v * 3 + 1] = c[1] * n; cols[v * 3 + 2] = c[2] * n;
     }
-    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); geo.computeVertexNormals();
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    clampTerrainToRoad(geo, T);
+    meshH = makeTerrainSampler(geo, groundH);
+    W.terrainH = meshH;
     W.group.add(new THREE.Mesh(geo, toon(0xffffff, { vertexColors: true })));
   }
   // pista, zebras, calçadas, muretas
@@ -2625,7 +2821,7 @@ function buildCity(T, def) {
 
   const at = (i, lat) => { i = ((i % N) + N) % N; return { x: T.px[i] + T.lx[i] * lat, z: T.pz[i] + T.lz[i] * lat, h: Math.atan2(T.fx[i], T.fz[i]), i }; };
   const box = (w, h, d, col, x, y, z, parent, ol) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof col === 'object' ? col : toon(col)); m.position.set(x, y, z); if (ol !== false) outline(m, 1.03); (parent || W.group).add(m); return m; };
-  const gAt = (x, z, ry) => { const g = new THREE.Group(); g.position.set(x, groundH(x, z), z); g.rotation.y = ry || 0; W.group.add(g); return g; };
+  const gAt = (x, z, ry) => { const g = new THREE.Group(); g.position.set(x, meshH(x, z), z); g.rotation.y = ry || 0; W.group.add(g); return g; };
   const label = (txt, bg, fg, w, h) => canvasTex(256, 48, (c, cw, ch) => { c.fillStyle = bg; c.fillRect(0, 0, cw, ch); c.fillStyle = fg; c.font = 'bold 22px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, cw / 2, ch / 2 + 1); }, { mip: true });
   const noBuild = [];
 
@@ -2677,7 +2873,9 @@ function buildCity(T, def) {
     const big = { arena: 1.6, congresso: 1.7, silos: 1.3 }[key] || 1;
     let best = null; for (const sg of [1, -1]) { const p = at(sc.i + Math.round(85 / T.ds), sg * Math.abs(off) * big); const dd = Math.hypot(p.x - CX, p.z - CZ); if (!best || (off > 0 ? dd > best.dd : dd < best.dd)) best = Object.assign(p, { dd }); }
     if (key === 'navio' && sea) { let found = null; for (let d2 = 40; d2 < 700 && !found; d2 += 20) for (const sg of [1, -1]) { const p = at(sc.i, sg * d2); if (sea(p.x, p.z) > 45) { found = Object.assign(p, { dd: 0 }); break; } } if (found) best = found; }
-    const g = gAt(best.x, best.z, best.h); if (key === 'navio') g.position.y = seaY; placeLM(g, key);
+    const g = gAt(best.x, best.z, best.h);
+    if (key === 'navio') { g.position.y = seaY; placeLM(g, key); }
+    else { placeLM(g, key); anchorLandmark(g, meshH, best.x, best.z, best.h, key === 'casario' ? 12 : 20, key === 'casario' ? 52 : 20); }
     g.traverse(o => { if (o.userData && o.userData.spinZ) W.spinners.push(o); });
     noBuild.push({ x: best.x, z: best.z, r: key === 'navio' ? 90 : key === 'congresso' ? 110 : 45 });
   }
@@ -2726,10 +2924,19 @@ function buildCity(T, def) {
     if (CC.beachTall && sea && sea(x, z) > -150) ci = 6 + Math.floor(rng() * 3);
     if (HM && ci > 4 && d < 45) ci = 4;
     let w = 14 + rng() * 6, dd = 14 + rng() * 6;
-    const maxHalf = d - WALL - 4; if (maxHalf < 4) continue;
-    w = Math.min(w, maxHalf * 1.6); dd = Math.min(dd, maxHalf * 1.6);
-    const y0 = groundH(x, z) - 0.5, y = Math.min(y0, groundH(x - w / 2, z - dd / 2), groundH(x + w / 2, z - dd / 2), groundH(x - w / 2, z + dd / 2), groundH(x + w / 2, z + dd / 2)) - 0.6;
-    bBatches[ci].add(x, y, z, w, FLOORS[ci] * 3.1 + 0.5 + (y0 - y), dd, Math.atan2(T.fx[q.i], T.fz[q.i]), TINT[Math.floor(rng() * TINT.length)]);
+    const maxHalf = d - WALL - 4.5; if (maxHalf < 4) continue;
+    w = Math.min(w, maxHalf * 1.5); dd = Math.min(dd, maxHalf * 1.5);
+    const rot = Math.atan2(T.fx[q.i], T.fz[q.i]);
+    const cs = Math.cos(rot), sn = Math.sin(rot), hx = w * 0.5, hz = dd * 0.5;
+    let clipRoad = false;
+    for (const [cx, cz] of [[-hx, -hz], [hx, -hz], [-hx, hz], [hx, hz]]) {
+      const wx = x + cx * cs + cz * sn, wz = z - cx * sn + cz * cs;
+      if (nearest(wx, wz).d < WALL + 2.5) { clipRoad = true; break; }
+    }
+    if (clipRoad) continue;
+    const fp = footprintMinY(meshH, x, z, w, dd, rot);
+    const y0 = fp.center - 0.5, y = fp.min - 1.2;
+    bBatches[ci].add(x, y, z, w, FLOORS[ci] * 3.1 + 0.6 + Math.max(0, y0 - y), dd, rot, TINT[Math.floor(rng() * TINT.length)]);
   }
   for (const b of bBatches) b.build(W.group);
 
@@ -2741,7 +2948,7 @@ function buildCity(T, def) {
   const palmL = new Batch(new THREE.OctahedronGeometry(1, 0), toon(0x46613a), { outline: 1.08, maxDist: 700 });
   const tree = (x, z, s) => {
     if (inSea(x, z, 20) || (rivers.length && riverD(x, z) < 6)) return;
-    const y = groundH(x, z) + 0.15, tk = CC.tree;
+    const y = meshH(x, z) + 0.05, tk = CC.tree;
     if (tk === 'palm') { const h = 9 + rng() * 4; trunks.add(x, y, z, 0.28, h, 0.28); palmL.add(x, y + h, z, 3.2, 0.5, 1, rng() * 3); palmL.add(x, y + h, z, 1, 0.5, 3.2, rng() * 3); return; }
     if (tk === 'cerrado') { const h = (2.5 + rng() * 1.5) * s; trunks.add(x, y, z, 0.32 * s, h, 0.32 * s); crowns.add(x, y + h + 0.8 * s, z, 3 * s, 1.5 * s, 2.8 * s, rng() * 3, 0x55603a); return; }
     const h = (4 + rng() * 2) * s; trunks.add(x, y, z, 0.3 * s, h, 0.3 * s);
@@ -2779,11 +2986,11 @@ function buildCity(T, def) {
   W.waterMats = [];
   if (sea) { const wm = toon(0x4d6a7e, { transparent: true, opacity: 0.92 }); seaMesh(W, sea, CX, CZ, seaY, Math.max(bx1 - bx0, bz1 - bz0) + 3000, wm); W.waterMats.push(wm); }
   for (const rv of rivers) { const wm = toon(0x4d6a7e); const dx = rv.b[0] - rv.a[0], dz = rv.b[1] - rv.a[1], L = Math.hypot(dx, dz); const m = new THREE.Mesh(new THREE.PlaneGeometry(rv.w + 10, L + 40).rotateX(-Math.PI / 2), wm); m.position.set((rv.a[0] + rv.b[0]) / 2, seaY + 0.3, (rv.a[1] + rv.b[1]) / 2); m.rotation.y = Math.atan2(dx, dz); W.group.add(m); W.waterMats.push(wm); }
-  W.terrainH = groundH;
+  W.terrainH = meshH;
   // objetos de cenário e carros estacionados
   const seaSideFn = i => { if (!sea) return 1; const p1 = at(i, 30), p2 = at(i, -30); return sea(p1.x, p1.z) > sea(p2.x, p2.z) ? 1 : -1; };
-  scatterProps(W, T, def, CC.props, { groundH, nearest, seaSide: seaSideFn, blocked: (x, z) => blocked(x, z) || inSea(x, z, 22) || (rivers.length && riverD(x, z) < 4) });
-  if (CC.parked) { const pool = CARS.filter(s => s.cls === 'A' || (s.cls === 'B' && ['sport', 'coupe', 'gt', 'viper', 'rear911'].includes(s.body))); const rr = secR(CC.parked[0]); if (rr) for (let k = 0; k < CC.parked[1]; k++) { const i = (rr[0] + Math.round((k + 0.5) * (rr[1] - rr[0]) / CC.parked[1])) % N, sg = -seaSideFn(i), p = at(i, sg * (WALL + 5.5)); if (blocked(p.x, p.z)) continue; const spec = pool[Math.floor(rng() * pool.length)], v = makeCarVisual(spec, spec.color, W.group); v.root.position.set(p.x, groundH(p.x, p.z) + 0.35, p.z); v.root.rotation.y = p.h + (k % 2 ? 0 : Math.PI); if (v.shadow) v.shadow.visible = false; } }
+  scatterProps(W, T, def, CC.props, { groundH: meshH, nearest, seaSide: seaSideFn, blocked: (x, z) => blocked(x, z) || inSea(x, z, 22) || (rivers.length && riverD(x, z) < 4) });
+  if (CC.parked) { const pool = CARS.filter(s => s.cls === 'A' || (s.cls === 'B' && ['sport', 'coupe', 'gt', 'viper', 'rear911'].includes(s.body))); const rr = secR(CC.parked[0]); if (rr) for (let k = 0; k < CC.parked[1]; k++) { const i = (rr[0] + Math.round((k + 0.5) * (rr[1] - rr[0]) / CC.parked[1])) % N, sg = -seaSideFn(i), p = at(i, sg * (WALL + 5.5)); if (blocked(p.x, p.z)) continue; const spec = pool[Math.floor(rng() * pool.length)], v = makeCarVisual(spec, spec.color, W.group); v.root.position.set(p.x, meshH(p.x, p.z) + 0.15, p.z); v.root.rotation.y = p.h + (k % 2 ? 0 : Math.PI); if (v.shadow) v.shadow.visible = false; } }
   W.lamps = lampLine(W, T, { spacing: 32, lat: WALL + 0.9, alternate: true, height: 8, arm: 1.8 });
   // faixas de pedestre na saída das esquinas
   {
@@ -2924,6 +3131,7 @@ function buildAirport(T, def) {
   }
   W.terrainH = groundH;
   // terreno
+  let meshH = groundH;
   {
     const SIZE = 2400, RES = 140;
     const geo = new THREE.PlaneGeometry(SIZE, SIZE, RES, RES); geo.rotateX(-Math.PI / 2); geo.translate(CX, 0, CZ);
@@ -2935,7 +3143,10 @@ function buildAirport(T, def) {
       const n = 0.9 + vnoise(x * 0.06, z * 0.06) * 0.2;
       cols[v * 3] = c[0] * n; cols[v * 3 + 1] = c[1] * n; cols[v * 3 + 2] = c[2] * n;
     }
-    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); geo.computeVertexNormals();
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    clampTerrainToRoad(geo, T);
+    meshH = makeTerrainSampler(geo, groundH);
+    W.terrainH = meshH;
     W.group.add(new THREE.Mesh(geo, toon(0xffffff, { vertexColors: true })));
   }
   const P = (k, l, yo) => { const i = ((k % N) + N) % N; return [T.px[i] + T.lx[i] * l, surfY(T, i, l) + yo, T.pz[i] + T.lz[i] * l]; };
@@ -3093,7 +3304,10 @@ function buildAirport(T, def) {
     for (let x = 130; x < 520; x += 70) for (let z = -260; z < 980; z += 80) {
       const xx = x + (rng() - 0.5) * 16, zz = z + (rng() - 0.5) * 16; nearest(xx, zz);
       if (NQ.d < 60 || blocked(xx, zz) || rng() < 0.2) continue;
-      shed.add(xx, groundH(xx, zz) - 0.3, zz, 40 + rng() * 20, 8 + rng() * 6, 50 + rng() * 20, 0, SC[Math.floor(rng() * SC.length)]);
+      const sw = 40 + rng() * 20, sh = 8 + rng() * 6, sd = 50 + rng() * 20;
+      const fp = footprintMinY(meshH, xx, zz, sw, sd, 0);
+      const yb = fp.min - 0.8;
+      shed.add(xx, yb, zz, sw, sh + Math.max(0, fp.center - yb), sd, 0, SC[Math.floor(rng() * SC.length)]);
     }
     shed.build(W.group);
   }
@@ -3164,6 +3378,7 @@ function buildCircuit(T, def) {
     return h;
   };
   W.terrainH = groundH;
+  let meshH = groundH;
   {
     const SIZE = 2200, RES = 120, geo = new THREE.PlaneGeometry(SIZE, SIZE, RES, RES); geo.rotateX(-Math.PI / 2); geo.translate(CX, 0, CZ);
     const pos = geo.attributes.position, cols = new Float32Array(pos.count * 3);
@@ -3176,7 +3391,10 @@ function buildCircuit(T, def) {
       const n = 0.93 + vnoise(x * 0.07, z * 0.07) * 0.14;
       cols[v * 3] = c[0] * n; cols[v * 3 + 1] = c[1] * n; cols[v * 3 + 2] = c[2] * n;
     }
-    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); geo.computeVertexNormals();
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    clampTerrainToRoad(geo, T);
+    meshH = makeTerrainSampler(geo, groundH);
+    W.terrainH = meshH;
     W.group.add(new THREE.Mesh(geo, toon(0xffffff, { vertexColors: true })));
   }
   const P = (k, l, yo) => { const i = ((k % N) + N) % N; return [T.px[i] + T.lx[i] * l, surfY(T, i, l) + yo, T.pz[i] + T.lz[i] * l]; };
@@ -3617,32 +3835,149 @@ function disposeCarVisual(v) {
   v.root.traverse(o => { if (o.geometry) o.geometry.dispose(); });
 }
 
-// ================= GARAGEM (fundo dos menus) =================
+// ================= GARAGEM (fundo dos menus + box de paddock pré-corrida) =================
 let GARAGE = null;
 function buildGarage() {
   const gs = new THREE.Scene();
   gs.background = new THREE.Color(0x050505);
   gs.fog = new THREE.Fog(0x050505, 14, 40);
+
+  // --- Showroom padrão dos menus ---
+  const showGrp = new THREE.Group();
+  gs.add(showGrp);
   const floorTex = canvasTex(128, 128, (c, w, h) => {
     const gr = c.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, '#3a3a3a'); gr.addColorStop(0.45, '#1a1a1a'); gr.addColorStop(1, '#060606');
     c.fillStyle = gr; c.fillRect(0, 0, w, h);
   });
   floorTex.minFilter = THREE.LinearFilter; floorTex.magFilter = THREE.LinearFilter;
   const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: floorTex }));
-  gs.add(floor);
-  // marcação no chão e luminárias lineares ao fundo
+  showGrp.add(floor);
   const lineM = new THREE.MeshBasicMaterial({ color: 0x2a2a2a });
-  for (const x of [-3.2, 3.2]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 9).rotateX(-Math.PI / 2), lineM); l.position.set(x, 0.005, 0); gs.add(l); }
+  for (const x of [-3.2, 3.2]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 9).rotateX(-Math.PI / 2), lineM); l.position.set(x, 0.005, 0); showGrp.add(l); }
   const lampM = new THREE.MeshBasicMaterial({ color: 0xdedede, fog: false });
-  for (let k = -3; k <= 3; k++) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 5), lampM); l.position.set(k * 2.6, 7.5, -9); gs.add(l); }
+  for (let k = -3; k <= 3; k++) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 5), lampM); l.position.set(k * 2.6, 7.5, -9); showGrp.add(l); }
+
+  // --- Garagem de Paddock (box de pista para a tela Pré-Corrida) ---
+  const padGrp = new THREE.Group();
+  padGrp.visible = false;
+  gs.add(padGrp);
+  const pBox = (w, h, d, col, x, y, z, ry) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof col === 'object' ? col : toon(col));
+    m.position.set(x, y, z); if (ry) m.rotation.y = ry; padGrp.add(m); return m;
+  };
+  // piso epóxi cinza de box com faixas de segurança e marcas sutis
+  const padFloorTex = canvasTex(256, 256, (c, w, h) => {
+    c.fillStyle = '#383c42'; c.fillRect(0, 0, w, h);
+    for (let k = 0; k < 1200; k++) { const v = 50 + (Math.random() * 16 | 0); c.fillStyle = `rgb(${v},${v + 2},${v + 5})`; c.fillRect(Math.random() * w | 0, Math.random() * h | 0, 2, 2); }
+    // grade de juntas de dilatação
+    c.strokeStyle = 'rgba(20,22,26,0.45)'; c.lineWidth = 2;
+    for (let i = 0; i <= 256; i += 64) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 256); c.stroke(); c.beginPath(); c.moveTo(0, i); c.lineTo(256, i); c.stroke(); }
+    // moldura da vaga central do carro
+    c.strokeStyle = '#c8141f'; c.lineWidth = 5; c.strokeRect(72, 54, 112, 148);
+    c.strokeStyle = '#e6e6e2'; c.lineWidth = 2; c.strokeRect(66, 48, 124, 160);
+    // faixa zebrada na entrada do box
+    for (let x = 20; x < 236; x += 24) { c.fillStyle = (x / 24 | 0) % 2 ? '#e0b830' : '#1b1c1f'; c.fillRect(x, 226, 24, 10); }
+  }, { mip: true });
+  const padFloor = new THREE.Mesh(new THREE.PlaneGeometry(18, 18).rotateX(-Math.PI / 2), toon(0xffffff, { map: padFloorTex }));
+  padGrp.add(padFloor);
+  // paredes amplas do box (17m x 16m x 6.4m) para câmera 360° confortável
+  const wallCol = 0x52565e, trimCol = 0xc8141f, darkCol = 0x26292f;
+  pBox(18, 6.4, 0.3, wallCol, 0, 3.2, -8.2); // parede de fundo
+  pBox(18, 0.42, 0.34, trimCol, 0, 1.35, -8.18); // faixa vermelha
+  pBox(18, 0.12, 0.34, 0xe8e8e4, 0, 1.62, -8.18);
+  pBox(0.3, 6.4, 17, wallCol, -8.6, 3.2, 0); // parede esquerda
+  pBox(0.34, 0.42, 17, trimCol, -8.58, 1.35, 0);
+  pBox(0.3, 6.4, 17, wallCol, 8.6, 3.2, 0); // parede direita
+  pBox(0.34, 0.42, 17, trimCol, 8.58, 1.35, 0);
+  // colunas metálicas e vigas no teto
+  for (const x of [-8.2, -4.1, 4.1, 8.2]) pBox(0.38, 6.4, 0.38, darkCol, x, 3.2, -7.95);
+  for (const z of [-6, -2, 2, 6]) {
+    pBox(0.35, 6.4, 0.35, darkCol, -8.35, 3.2, z);
+    pBox(0.35, 6.4, 0.35, darkCol, 8.35, 3.2, z);
+    pBox(17.4, 0.28, 0.28, darkCol, 0, 6.1, z);
+  }
+  // teto escuro e bancos de luminárias fluorescentes de paddock
+  pBox(18, 0.2, 18, 0x1d2025, 0, 6.4, 0);
+  const padLampM = new THREE.MeshBasicMaterial({ color: 0xf0f6ff, fog: false });
+  for (const x of [-4.2, 0, 4.2]) for (const z of [-4.2, 0.2, 4.4]) {
+    pBox(0.45, 0.08, 2.8, padLampM, x, 5.9, z);
+  }
+  // placa de paddock e monitor de telemetria na parede de fundo
+  const padSignTex = canvasTex(512, 96, (c, w, h) => {
+    c.fillStyle = '#14161a'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#c8141f'; c.fillRect(0, 0, 14, h); c.fillRect(0, h - 5, w, 5);
+    c.fillStyle = '#f2f2ee'; c.font = 'bold 34px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('ENTUSIASTA · PADDOCK BOX 01', w / 2 + 6, h / 2 - 2);
+  }, { mip: true });
+  const padSign = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 1.25), basic(0xffffff, { map: padSignTex }));
+  padSign.position.set(0, 4.4, -8.02); padGrp.add(padSign);
+  const teleTex = canvasTex(192, 112, (c, w, h) => {
+    c.fillStyle = '#0c131c'; c.fillRect(0, 0, w, h);
+    c.strokeStyle = '#2a4a6b'; c.lineWidth = 2; c.strokeRect(4, 4, w - 8, h - 8);
+    c.fillStyle = '#5fc77f'; c.font = 'bold 13px monospace'; c.fillText('TELEMETRIA · BOX', 12, 22);
+    c.strokeStyle = '#e0b830'; c.lineWidth = 2; c.beginPath();
+    for (let x = 12; x < w - 12; x += 6) { const y = 66 + Math.sin(x * 0.08) * 18 + Math.cos(x * 0.2) * 8; x === 12 ? c.moveTo(x, y) : c.lineTo(x, y); }
+    c.stroke();
+    c.fillStyle = '#c8141f'; c.fillRect(12, 92, 52, 8); c.fillStyle = '#e0b830'; c.fillRect(70, 92, 52, 8); c.fillStyle = '#e6e6e2'; c.fillRect(128, 92, 52, 8);
+  }, { mip: true });
+  pBox(2.2, 1.35, 0.14, 0x16181c, -4.6, 2.75, -8.0);
+  const tele = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 1.2), basic(0xffffff, { map: teleTex }));
+  tele.position.set(-4.6, 2.75, -7.92); padGrp.add(tele);
+
+  // carrinho de ferramentas vermelho à esquerda e bancada ao fundo
+  pBox(1.5, 1.15, 0.72, 0xb81a22, -5.8, 0.62, -5.2, 0.25);
+  pBox(1.46, 0.08, 0.76, 0x222428, -5.8, 1.22, -5.2, 0.25);
+  pBox(3.4, 0.95, 0.85, 0x353940, 0, 0.48, -7.5);
+  pBox(3.5, 0.08, 0.92, 0x7c828a, 0, 0.98, -7.5);
+
+  // racks de pneus de corrida empilhados (faixas Macio vermelho, Médio amarelo, Duro branco)
+  const tireG = new THREE.CylinderGeometry(0.34, 0.34, 0.27, 14);
+  const rimG = new THREE.CylinderGeometry(0.19, 0.19, 0.28, 12);
+  const tireMat = toon(0x18191c), rimMat = toon(0x9ca2aa);
+  const ringCols = [0xc8141f, 0xe0b830, 0xe8e8e4];
+  for (let s = 0; s < 3; s++) {
+    const sx = 4.6 + s * 0.85, sz = -6.7;
+    const bandMat = basic(ringCols[s]);
+    for (let k = 0; k < 4; k++) {
+      const ty = 0.14 + k * 0.28;
+      const t = new THREE.Mesh(tireG, tireMat); t.position.set(sx, ty, sz); padGrp.add(t);
+      const r = new THREE.Mesh(rimG, rimMat); r.position.set(sx, ty, sz); padGrp.add(r);
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.276, 14), bandMat); b.position.set(sx, ty, sz); padGrp.add(b);
+    }
+  }
+  // cavaletes e macaco hidráulico
+  pBox(0.32, 0.12, 1.05, 0xc8141f, -3.4, 0.08, 2.4, -0.4);
+  pBox(0.06, 0.06, 1.25, 0x9aa0a6, -3.85, 0.45, 2.85, -0.4);
+  // cones de pit lane na entrada
+  for (const x of [-4.8, 4.8]) {
+    const cn = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.65, 8), toon(0xe8661c));
+    cn.position.set(x, 0.33, 6.2); padGrp.add(cn);
+  }
+
   const hemi = new THREE.HemisphereLight(0xbfc4c8, 0x101010, 0.55); gs.add(hemi);
   const key = new THREE.DirectionalLight(0xffffff, 0.95); key.position.set(4, 7, 5); gs.add(key);
   const rim = new THREE.DirectionalLight(0xc8d0ff, 0.45); rim.position.set(-5, 3, -6); gs.add(rim);
   const red = new THREE.PointLight(0xb3121b, 0.6, 12); red.position.set(-4, 1.2, 3); gs.add(red);
+  const padLight = new THREE.PointLight(0xedf4ff, 0, 24); padLight.position.set(0, 5.2, 0.5); gs.add(padLight);
   // holofotes da cena de revelação (ficam desligados no menu)
   const spots = [[3.5, 7, 2.5], [-3.5, 7, -1.5]].map(p => { const s = new THREE.SpotLight(0xfff2e0, 0, 20, 0.45, 0.5, 1); s.position.set(...p); s.target.position.set(0, 0.4, 0); gs.add(s); gs.add(s.target); return s; });
-  GARAGE = { scene: gs, car: null, hemi, key, rim, red, spots };
+  GARAGE = { scene: gs, car: null, hemi, key, rim, red, padLight, spots, showGrp, padGrp };
   return GARAGE;
+}
+function setGarageMode(isPaddock) {
+  GS.paddock = !!isPaddock;
+  if (!GARAGE) return;
+  GARAGE.showGrp.visible = !GS.paddock;
+  GARAGE.padGrp.visible = GS.paddock;
+  GARAGE.scene.background.setHex(GS.paddock ? 0x15181e : 0x050505);
+  GARAGE.scene.fog.color.setHex(GS.paddock ? 0x15181e : 0x050505);
+  GARAGE.scene.fog.near = GS.paddock ? 18 : 14;
+  GARAGE.scene.fog.far = GS.paddock ? 46 : 40;
+  GARAGE.hemi.intensity = GS.paddock ? 0.85 : 0.55;
+  GARAGE.key.intensity = GS.paddock ? 1.1 : 0.95;
+  GARAGE.rim.intensity = GS.paddock ? 0.55 : 0.45;
+  GARAGE.red.intensity = GS.paddock ? 0.25 : 0.6;
+  GARAGE.padLight.intensity = GS.paddock ? 0.85 : 0;
 }
 
 // =================== PEÇAS DE CARROCERIA POR ESTILO ===================
@@ -4021,18 +4356,19 @@ function buildThemed(T, def) {
   const lakes = (th.lakes || []).map(L => { const x = CX + L.fx * spanX / 2, z = CZ + L.fz * spanZ / 2; nearest(x, z); return { x, z, r: L.r, wl: T.py[NQ.i] - 4, boats: L.boats }; });
   const groundH = (x, z) => {
     const q = nearest(x, z), ys = surfY(T, q.i, q.lat), n = fbm(x * 0.0035 + 5, z * 0.0035 - 3), n2 = fbm(x * 0.012, z * 0.012);
-    let h = ys - 0.35 + smoothstep(WALL + 8, WALL + 200, q.d) * ((n - 0.36) * th.hills + (n2 - 0.5) * 6);
+    let h = ys - 0.35 + smoothstep(WALL + 10, WALL + 200, q.d) * ((n - 0.36) * th.hills + (n2 - 0.5) * 6);
     h += smoothstep(WALL + 160, WALL + 520, q.d) * smoothstep(250, 900, Math.hypot(x - CX, z - CZ) - K.R0) * 90 * (0.5 + n);
-    if (canR && inR(q.i, canR[0], canR[1])) h = Math.max(h, ys - 0.35 + smoothstep(WALL + 3, WALL + 55, q.d) * (55 + n * 30));
+    if (canR && inR(q.i, canR[0], canR[1])) h = Math.max(h, ys - 0.35 + smoothstep(WALL + 14, WALL + 72, q.d) * (55 + n * 30));
     for (const L of lakes) { const dl = Math.hypot(x - L.x, z - L.z); if (dl < L.r * 1.5) h = Math.min(h, lerp(L.wl - 6, h, smoothstep(L.r * 0.45, L.r * 1.35, dl))); }
-    if (q.d < WALL + 4) { const R = Math.round(45 / T.ds); for (let k = -R; k <= R; k += 2) { const i = (q.i + k + N) % N; if ((x - T.px[i]) ** 2 + (z - T.pz[i]) ** 2 < (WALL + 3) ** 2) h = Math.min(h, T.py[i] - 0.4); } }
+    if (q.d < WALL + 8) { const R = Math.round(55 / T.ds); for (let k = -R; k <= R; k += 2) { const i = (q.i + k + N) % N; if ((x - T.px[i]) ** 2 + (z - T.pz[i]) ** 2 < (WALL + 6) ** 2) h = Math.min(h, T.py[i] - 0.45); } }
     if (sea) { const sd = sea(x, z), deep = th.sea.deep ? 90 : 25; if (sd > -30) h = Math.min(h, lerp(h, seaY - 6, smoothstep(-30, deep, sd))); }
     return h;
   };
+  let meshH = groundH;
   W.terrainH = groundH;
   // terreno
   {
-    const SIZE = Math.max(spanX, spanZ) + 2200, RES = th.big ? 170 : 140;
+    const SIZE = Math.max(spanX, spanZ) + 2200, RES = th.big ? 190 : 165;
     const geo = new THREE.PlaneGeometry(SIZE, SIZE, RES, RES); geo.rotateX(-Math.PI / 2); geo.translate(CX, 0, CZ);
     const pos = geo.attributes.position, cols = new Float32Array(pos.count * 3), g0 = th.ground, g2 = th.ground2 || [g0[0] * 0.85, g0[1] * 0.9, g0[2] * 0.85];
     for (let v = 0; v < pos.count; v++) {
@@ -4047,7 +4383,10 @@ function buildThemed(T, def) {
       const nn = 0.92 + vnoise(x * 0.07, z * 0.07) * 0.16;
       cols[v * 3] = c[0] * nn; cols[v * 3 + 1] = c[1] * nn; cols[v * 3 + 2] = c[2] * nn;
     }
-    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3)); geo.computeVertexNormals();
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    clampTerrainToRoad(geo, T);
+    meshH = makeTerrainSampler(geo, groundH);
+    W.terrainH = meshH;
     W.group.add(new THREE.Mesh(geo, toon(0xffffff, { vertexColors: true })));
   }
   // pista
@@ -4082,6 +4421,11 @@ function buildThemed(T, def) {
   const vg = th.ground, grassCol = i => { const v = Math.floor(i * T.ds / 12) % 2 && circuit ? 1.04 : 0.97 + hash2(i, 3) * 0.06; return [vg[0] * v, vg[1] * v, vg[2] * v]; };
   const gm = toon(0xffffff, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   strip(RW + CURB, WALL + 3, 0, -0.3, 0, N, grassCol, gm); strip(-WALL - 3, -RW - CURB, -0.3, 0, 0, N, grassCol, gm);
+  // saia de contenção sob as margens em pistas de serra para não mostrar frestas em declives fortes
+  if (th.hills >= 60) {
+    const skMat = toon(0x5d5a52, { side: THREE.DoubleSide });
+    for (const sg of [1, -1]) strip(sg * (WALL + 3), sg * (WALL + 3), sg > 0 ? -0.3 : -18, sg > 0 ? -18 : -0.3, 0, N, null, skMat);
+  }
   // muros
   for (const sg of [1, -1]) {
     const pos = [], idx = [], conc = th.wall === 'concrete', hgt = conc ? 1.1 : 0.82, y0 = conc ? 0 : 0.38;
@@ -4100,7 +4444,7 @@ function buildThemed(T, def) {
   const gridMat = basic(0xe6e6e0, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   for (let k = 0; k < 18; k++) { const kk = N - Math.round((10 + k * 7.5) / T.ds) - 1, lat = k % 2 ? -2.8 : 2.8; strip(lat - 1.1, lat + 1.1, 0.04, 0.04, kk, kk + 1, null, gridMat); }
   const at = (i, lat) => { i = ((i % N) + N) % N; return { x: T.px[i] + T.lx[i] * lat, z: T.pz[i] + T.lz[i] * lat, h: Math.atan2(T.fx[i], T.fz[i]), i }; };
-  const gAt = (x, z, ry, yy) => { const g = new THREE.Group(); g.position.set(x, yy !== undefined ? yy : groundH(x, z), z); g.rotation.y = ry || 0; W.group.add(g); return g; };
+  const gAt = (x, z, ry, yy) => { const g = new THREE.Group(); g.position.set(x, yy !== undefined ? yy : meshH(x, z), z); g.rotation.y = ry || 0; W.group.add(g); return g; };
   W.lights = [];
   {
     const p = at(0, 0), g = new THREE.Group(); g.position.set(p.x, T.py[0], p.z); g.rotation.y = p.h; W.group.add(g);
@@ -4144,6 +4488,7 @@ function buildThemed(T, def) {
     const yy = key === 'navio' ? seaY : undefined;
     const g = gAt(p.x, p.z, p.h, yy);
     placeLM(g, key);
+    if (key !== 'navio') anchorLandmark(g, meshH, p.x, p.z, p.h, 20, 20);
     g.traverse(o => { if (o.userData && o.userData.spinZ) W.spinners.push(o); });
     noVeg.push({ x: p.x, z: p.z, r: key === 'navio' ? 80 : 45 });
   }
@@ -4156,8 +4501,9 @@ function buildThemed(T, def) {
     for (let k = 0; k < H.n; k++) {
       const i = Math.floor(rng() * N), sg = rng() < 0.5 ? 1 : -1, l = sg * (WALL + 14 + rng() * 60), p = at(i, l);
       nearest(p.x, p.z); if (NQ.d < WALL + 10 || blocked(p.x, p.z)) continue;
-      const y = groundH(p.x, p.z), w = 7 + rng() * 4, d = 7 + rng() * 4, h = H.style === 'chale' ? 5 + rng() * 2 : 4;
-      hb.add(p.x, y - 0.3, p.z, w, h + 0.3, d, p.h, cols[k % cols.length]);
+      const w = 7 + rng() * 4, d = 7 + rng() * 4, h = H.style === 'chale' ? 5 + rng() * 2 : 4;
+      const fp = footprintMinY(meshH, p.x, p.z, w, d, p.h), y = fp.center, yb = fp.min - 0.9;
+      hb.add(p.x, yb, p.z, w, h + Math.max(0.3, y - yb), d, p.h, cols[k % cols.length]);
       rf.add(p.x, y + h, p.z, w * 1.05, H.style === 'chale' ? 6 : 3, d * 1.05, p.h + Math.PI / 4, H.style === 'chale' ? 0x3a2a22 : 0xa94427);
       noVeg.push({ x: p.x, z: p.z, r: 10 });
     }
@@ -4170,7 +4516,7 @@ function buildThemed(T, def) {
   const umb = new Batch(new THREE.CylinderGeometry(1, 0.12, 0.45, 7), toon(0x2c3f2a), { outline: 1.06, maxDist: 1000 });
   const greens = [0x2f4a2a, 0x37522f, 0x2a4226, 0x405a36, 0x3a5233];
   const tree = (x, z, kind, s) => {
-    const y = groundH(x, z);
+    const y = meshH(x, z) - 0.15;
     if (kind === 'euc') { const h = (14 + rng() * 8) * s; trunks.add(x, y, z, 0.25, h * 0.75, 0.25, 0, 0xd8d0c0); cones.add(x, y + h * 0.72, z, 2.2 * s, h * 0.42, 2.2 * s, rng() * 3, 0x5c6b52); }
     else if (kind === 'arauc') { const h = (15 + rng() * 6) * s; trunks.add(x, y, z, 0.4, h, 0.4, 0, 0x5b4030); umb.add(x, y + h, z, 5.5 * s, 3 * s, 5.5 * s, rng() * 3); umb.add(x, y + h - 2.4 * s, z, 4.4 * s, 2.4 * s, 4.4 * s, rng() * 3); }
     else if (kind === 'palm') { const h = 9 + rng() * 5; trunks.add(x, y, z, 0.3, h, 0.3, 0, 0x9a8f7a); cones.add(x, y + h, z, 3.4, 0.55, 1.1, rng() * 3, 0x46613a); cones.add(x, y + h, z, 1.1, 0.55, 3.4, rng() * 3, 0x46613a); }
@@ -4197,7 +4543,7 @@ function buildThemed(T, def) {
     for (let gz = K.bz0 - 200; gz < K.bz1 + 200 && n < 4000; gz += sp) for (let gx = K.bx0 - 200; gx < K.bx1 + 200; gx += 10) {
       const x = gx + 5, z = gz, q = nearest(x, z); if (q.d < WALL + 9 || q.d > 150 || blocked(x, z)) continue;
       if (vnoise(x * 0.006, z * 0.006) < (C === 'flores' ? 0.4 : 0.3)) continue;
-      const y = groundH(x, z);
+      const y = meshH(x, z);
       if (C === 'cana') rows.add(x, y - 0.3, z, 9.6, 2.6 + rng() * 0.6, 1.7, 0, rng() < 0.5 ? 0x7d8a48 : 0x88934f);
       else if (C === 'vinha') rows.add(x, y, z, 9.4, 1.5, 0.8, 0, rng() < 0.5 ? 0x4a6a36 : 0x56743c);
       else { const band = Math.floor((x * 0.7 + z * 0.3) / 18); rows.add(x, y - 0.1, z, 9.6, 0.5, 1.2, 0, [0xc0302a, 0xd8b830, 0xc87098, 0xeeeee6, 0x7a4a9a][((band % 5) + 5) % 5]); }
@@ -4223,9 +4569,9 @@ function buildThemed(T, def) {
   }
   if (th.bike) { strip(WALL + 0.5, WALL + 2.9, 0.02, 0.02, 0, N, () => [0.6, 0.16, 0.14], toon(0xffffff, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); strip(WALL + 2.9, WALL + 3.1, 0.03, 0.03, 0, N, i => Math.floor(i * T.ds / 3) % 2 ? [0.92, 0.92, 0.9] : [0.6, 0.16, 0.14], toon(0xffffff, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); }
   const seaSide = i => { if (!sea) return 1; const p1 = at(i, 30), p2 = at(i, -30); return sea(p1.x, p1.z) > sea(p2.x, p2.z) ? 1 : -1; };
-  if (th.vila) buildVila(W, T, th.vila, { at, gAt, groundH, sea, seaY, seaSide, noVeg, rng });
-  if (th.tunnel && W.inTunnel) buildMountain(W, T, th, { at, groundH, rng, secIdx });
-  scatterProps(W, T, def, th.props, { groundH, nearest, seaSide, blocked: (x, z) => blocked(x, z) });
+  if (th.vila) buildVila(W, T, th.vila, { at, gAt, groundH: meshH, sea, seaY, seaSide, noVeg, rng });
+  if (th.tunnel && W.inTunnel) buildMountain(W, T, th, { at, groundH: meshH, nearest, rng, secIdx });
+  scatterProps(W, T, def, th.props, { groundH: meshH, nearest, seaSide, blocked: (x, z) => blocked(x, z) });
   raceDress(W, T, def, { noTires: th.wall === 'tires', skip: W.inTunnel });
   W.lamps = lampLine(W, T, { spacing: circuit ? 36 : 44, lat: WALL + 1.3, alternate: !circuit, height: circuit ? 12 : 9, arm: circuit ? 3 : 2.3 });
   W.onPreset = Pp => { for (const m of W.waterMats) m.color.setHex(Pp.water); };
@@ -4245,8 +4591,8 @@ function buildVila(W, T, V, K) {
   const doors = new Batch(new THREE.BoxGeometry(1, 1, 1), toon(0x2f3a4a), { maxDist: 300 });
   for (let i = i0; i < i1; i += Math.round(9 / T.ds)) for (const sg of [1, -1]) {
     if (K.sea && sg === K.seaSide(i)) continue;
-    const p = K.at(i, sg * (WALL + 9)), y = K.groundH(p.x, p.z), c = cols[Math.floor(K.rng() * cols.length)], h = 6 + Math.floor(K.rng() * 2) * 3.2;
-    shops.add(p.x, y - 0.4, p.z, 10, h + 0.4, 8.5, p.h, c); roofs.add(p.x, y + h, p.z, 11, 2.2, 11, p.h + Math.PI / 4, 0xa94427);
+    const p = K.at(i, sg * (WALL + 9)), fp = footprintMinY(K.groundH, p.x, p.z, 10, 8.5, p.h), y = fp.center, yb = fp.min - 0.8, c = cols[Math.floor(K.rng() * cols.length)], h = 6 + Math.floor(K.rng() * 2) * 3.2;
+    shops.add(p.x, yb, p.z, 10, h + Math.max(0.4, y - yb), 8.5, p.h, c); roofs.add(p.x, y + h, p.z, 11, 2.2, 11, p.h + Math.PI / 4, 0xa94427);
     const f = K.at(i, sg * (WALL + 4.6)); awn.add(f.x, y + 3, f.z, 0.9, 0.12, 7, p.h, [0xc8141f, 0x2f8a44, 0x1f5fb8, 0xe0a020][Math.floor(K.rng() * 4)]);
     const d = K.at(i, sg * (WALL + 4.7)); doors.add(d.x, y + 1.2, d.z, 0.1, 2.4, 2.2, p.h);
     K.noVeg.push({ x: p.x, z: p.z, r: 9 });
@@ -4274,28 +4620,39 @@ function buildVila(W, T, V, K) {
     }
   }
 }
-// túnel atravessando a montanha: serra por cima do túnel, coberta de mata
+// túnel atravessando a montanha: serra por cima do túnel, coberta de mata (sem invadir a estrada fora do túnel)
 function buildMountain(W, T, th, K) {
   const N = T.N, sc = K.secIdx(th.tunnel[0]); if (sc < 0) return;
-  const i0 = (sc + Math.round(60 / T.ds)) % N, len = Math.round(620 / T.ds), LAT = [-110, -70, -40, -22, -WALL - 1.5, -WALL + 2, 0, WALL - 2, WALL + 1.5, 22, 40, 70, 110];
-  const pos = [], idx = [], cols = [], C = LAT.length, ext = Math.round(18 / T.ds);
-  for (let k = -ext; k <= len + ext; k++) {
-    const i = ((i0 + k) % N + N) % N, edge = Math.min(1, Math.min(k + ext, len + ext - k) / ext);
+  const i0 = (sc + Math.round(60 / T.ds)) % N, len = Math.round(620 / T.ds), LAT = [-85, -55, -34, -20, -WALL - 1.5, -WALL + 2, 0, WALL - 2, WALL + 1.5, 20, 34, 55, 85];
+  const pos = [], idx = [], cols = [], C = LAT.length, ramp = Math.round(28 / T.ds);
+  for (let k = 0; k <= len; k++) {
+    const i = ((i0 + k) % N + N) % N, edge = Math.min(1, Math.min(k, len - k) / ramp);
     for (let j = 0; j < C; j++) {
       const l = LAT[j], x = T.px[i] + T.lx[i] * l, z = T.pz[i] + T.lz[i] * l, ys = surfY(T, i, clamp(l, -WALL, WALL)), g = K.groundH(x, z);
-      const top = ys + 9 + (1 - Math.abs(l) / 110) * 38 * (0.7 + 0.3 * Math.sin(k * 0.21 + j));
-      const y = Math.abs(l) >= 109 ? g : lerp(Math.max(g, ys + 7.6), Math.max(g, top), edge);
+      const top = ys + 9.2 + (1 - Math.abs(l) / 88) * 36 * (0.72 + 0.28 * Math.sin(k * 0.21 + j));
+      const portalH = Math.abs(l) <= WALL + 3 ? Math.max(g, ys + 8.4) : g;
+      let y = Math.abs(l) >= 84 ? g : lerp(portalH, Math.max(g, top), edge);
+      // garante que a montanha jamais atravesse trechos abertos da pista nem invada o interior do túnel
+      const q = K.nearest(x, z);
+      if (W.inTunnel && !W.inTunnel(q.i)) {
+        const safe = smoothstep(WALL + 10, WALL + 34, q.d);
+        y = lerp(Math.min(g - 0.6, surfY(T, q.i, clamp(q.lat, -WALL, WALL)) - 0.6), y, safe);
+      } else if (q.d < WALL + 1.8) {
+        y = Math.max(y, surfY(T, q.i, clamp(q.lat, -WALL, WALL)) + 8.1);
+      }
       pos.push(x, y, z); const v = 0.85 + (j % 3) * 0.06; cols.push(0.22 * v, 0.34 * v, 0.19 * v);
     }
-    if (k < len + ext) for (let j = 0; j < C - 1; j++) { const q = (k + ext) * C + j; idx.push(q, q + C, q + 1, q + 1, q + C, q + C + 1); }
+    if (k < len) for (let j = 0; j < C - 1; j++) { const q = k * C + j; idx.push(q, q + C, q + 1, q + 1, q + C, q + C + 1); }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); g.setIndex(idx); g.computeVertexNormals();
   W.group.add(new THREE.Mesh(g, toon(0xffffff, { vertexColors: true, side: THREE.DoubleSide })));
   // mata em cima da serra
   const tr = new Batch(new THREE.IcosahedronGeometry(1, 0), toon(0xffffff), { outline: 1.05, maxDist: 900 });
-  for (let k = 0; k < len; k += 4) for (let j = 0; j < 6; j++) {
-    const i = (i0 + k) % N, l = (K.rng() - 0.5) * 200; if (Math.abs(l) < WALL + 4) continue;
-    const ys = surfY(T, i, 0), top = ys + 9 + (1 - Math.abs(l) / 110) * 38 * 0.85, x = T.px[i] + T.lx[i] * l, z = T.pz[i] + T.lz[i] * l;
+  for (let k = 10; k < len - 10; k += 4) for (let j = 0; j < 6; j++) {
+    const i = (i0 + k) % N, l = (K.rng() - 0.5) * 150; if (Math.abs(l) < WALL + 4) continue;
+    const ys = surfY(T, i, 0), top = ys + 9.2 + (1 - Math.abs(l) / 88) * 36 * 0.85, x = T.px[i] + T.lx[i] * l, z = T.pz[i] + T.lz[i] * l;
+    const q = K.nearest(x, z);
+    if (W.inTunnel && !W.inTunnel(q.i) && q.d < WALL + 14) continue;
     const s = 3 + K.rng() * 2; tr.add(x, Math.max(K.groundH(x, z), top) + s * 0.6, z, s, s * 0.8, s, K.rng() * 3, [0x2f4a2a, 0x37522f, 0x2a4226][j % 3]);
   }
   tr.build(W.group);
@@ -4321,12 +4678,12 @@ function applyMobile() { document.body.classList.toggle('mobile', innerHeight <=
 addEventListener('resize', applyMobile);
 const DEF_SETUP = { laps: 3, opp: 7, diff: 0, time: 0, dir: 0, line: 2, track: 0, weather: 0, pit: 0 };
 const WEATHERS = [['limpo', 'Céu limpo'], ['nublado', 'Nublado'], ['chuva', 'Chuva']];
-const SAVE = { opts: Object.assign({}, DEF_OPTS), setup: Object.assign({}, DEF_SETUP), best: {}, car: 0, paint: {}, career: null };
+const SAVE = { opts: Object.assign({}, DEF_OPTS), setup: Object.assign({}, DEF_SETUP), best: {}, car: 0, paint: {}, tunes: {}, career: null };
 try {
   const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
   if (s) {
     SAVE.opts = Object.assign({}, DEF_OPTS, s.opts || {}); SAVE.setup = Object.assign({}, DEF_SETUP, s.setup || {});
-    SAVE.best = s.best || {}; SAVE.car = s.car || 0; SAVE.paint = s.paint || {};
+    SAVE.best = s.best || {}; SAVE.car = s.car || 0; SAVE.paint = s.paint || {}; SAVE.tunes = s.tunes || {};
     if (s.career) SAVE.career = Object.assign(careerDefaults(), s.career);
   }
 } catch (e) { }
@@ -4356,7 +4713,9 @@ const TIPS = [
 
 const GS = {
   state: 'loading', carIdx: clamp(SAVE.car, 0, CARS.length - 1), brand: null,
-  setup: SAVE.setup, race: null, camMode: SAVE.opts.cam, orbit: 0, mode: 'race', carCtx: 'quick', event: null, freeCam: false, fc: { yaw: 0, pitch: 0.35, dist: 9 }
+  setup: SAVE.setup, race: null, camMode: SAVE.opts.cam, orbit: 0, mode: 'race', carCtx: 'quick', event: null, freeCam: false, fc: { yaw: 0, pitch: 0.35, dist: 9 },
+  camCtrl: { yaw: 0.5, pitch: 0.19, zoom: 1, dragging: false, active: false, idle: 99 },
+  paddock: false, preCfg: null, preGrid: null
 };
 GS.setup.track = clamp(GS.setup.track | 0, 0, TRACKS.length - 1);
 GS.setup.time = clamp(GS.setup.time | 0, 0, 2);
@@ -4463,9 +4822,10 @@ function readPlayerInput(dt) {
   let dl = keys.ArrowLeft || keys.KeyA || touch.left, dr = keys.ArrowRight || keys.KeyD || touch.right;
   if (p) { if (p.buttons[14] && p.buttons[14].pressed) dl = true; if (p.buttons[15] && p.buttons[15].pressed) dr = true; }
   const target = (dl ? 1 : 0) - (dr ? 1 : 0);
-  const rate = target === 0 ? 7 : (steerDig !== 0 && Math.sign(target) !== Math.sign(steerDig) ? 10 : 3.8);
+  const rate = target === 0 ? 8.5 : (steerDig !== 0 && Math.sign(target) !== Math.sign(steerDig) ? 11 : 2.9);
   steerDig += clamp(target - steerDig, -rate * dt, rate * dt);
-  let steer = steerDig;
+  // resposta progressiva no teclado: toques leves fazem correções suaves
+  let steer = Math.sign(steerDig) * (0.45 * Math.abs(steerDig) + 0.55 * steerDig * steerDig);
   if (p) {
     const ax = p.axes[0] || 0;
     if (Math.abs(ax) > 0.12) steer = -Math.sign(ax) * Math.pow((Math.abs(ax) - 0.12) / 0.88, 1.35);
@@ -5319,7 +5679,9 @@ function renderWorkshop(keep) {
   const r = recOf(GS.wsUid), sp = carById(r.id), ef = effSpec(sp, r);
   GS.carIdx = CARS.indexOf(sp); refreshGarageCar();
   const sv = SERVICES.map(s => { const v = r[s.key], pr = servicePrice(s, sp); return bar(v, s.name) + `<button class="btn nav ${v > 0.995 ? 'dis' : ''}" data-act="service" data-id="${s.id}" data-tip="${s.tip}"><span>${v > 0.995 ? 'Em dia' : 'Fazer agora'}</span><span class="r">${fmtMoney(pr)}</span></button>`; }).join('');
-  const pts = PARTS.map(p => { const l = r.parts[p.id] || 0, nx = l + 1; return `<button class="btn nav ${l >= 3 ? 'dis' : ''}" data-act="part" data-id="${p.id}" data-tip="${p.name}: ${p.lv.join(', ')}."><span><img class="ico" src="${ASSETS.icons[p.icon]}" alt=""> ${p.name}<br><span class="r">${l ? 'Instalado: ' + p.lv[l - 1] : 'Original'}</span></span><span class="r">${l >= 3 ? 'Máximo' : p.lv[nx - 1] + ' · ' + fmtMoney(partPrice(p, nx, sp))}</span></button>`; }).join('');
+  const pts = PARTS.map(p => { const l = r.parts[p.id] || 0, nx = l + 1;
+    const fineHint = { ecu: ' · Nível 1+ libera ajuste de marchas no Paddock.', eng: ' · Estágio 2+ libera ajuste de marchas no Paddock.', sus: ' · Nível 2+ libera ajuste fino de suspensão no Paddock.', brk: ' · Nível 2+ libera balanço de freios no Paddock.', aero: ' · Nível 2+ libera ajuste de asa no Paddock.' }[p.id] || '';
+    return `<button class="btn nav ${l >= 3 ? 'dis' : ''}" data-act="part" data-id="${p.id}" data-tip="${p.name}: ${p.lv.join(', ')}.${fineHint}"><span><img class="ico" src="${ASSETS.icons[p.icon]}" alt=""> ${p.name}<br><span class="r">${l ? 'Instalado: ' + p.lv[l - 1] : 'Original'}</span></span><span class="r">${l >= 3 ? 'Máximo' : p.lv[nx - 1] + ' · ' + fmtMoney(partPrice(p, nx, sp))}</span></button>`; }).join('');
   const all = SERVICES.reduce((a, s) => a + (r[s.key] < 0.995 ? servicePrice(s, sp) : 0), 0);
   gen(BRANDS[sp.brand].name + ' ' + sp.model, 'Oficina · saldo ' + fmtMoney(C.money),
     facts([['Potência efetiva', Math.round(ef.power * 1.36) + ' cv (original ' + Math.round(sp.power * 1.36) + ')'], ['Peso', Math.round(ef.mass) + ' kg'], ['Aderência', Math.round(ef.grip / sp.grip * 100) + '% da original'], ['Quilometragem', Math.round(r.km).toLocaleString('pt-BR') + ' km']]) +
@@ -5486,6 +5848,202 @@ function endReveal() {
   GS.state = 'menu'; applyRes(); R.done && R.done();
 }
 
+// ---------- Paddock Pré-Corrida: compostos de pneus, fine tuning e grid de largada ----------
+const TIRE_COMPOUNDS = [
+  { id: 'duro', name: 'Duro', code: 'D', color: '#e8e8e4', grip: 0.96, wetGrip: 0.96, wear: 0.60, desc: 'Maior durabilidade e desgaste reduzido em provas longas.' },
+  { id: 'medio', name: 'Médio', code: 'M', color: '#e0b830', grip: 1.00, wetGrip: 1.00, wear: 1.00, desc: 'Equilíbrio entre aderência em curva e vida útil.' },
+  { id: 'macio', name: 'Macio', code: 'S', color: '#c8141f', grip: 1.055, wetGrip: 0.99, wear: 1.55, desc: 'Mais aderência nas curvas; desgaste mais rápido.' },
+  { id: 'chuva', name: 'Chuva', code: 'W', color: '#3f86d8', grip: 0.94, wetGrip: 1.15, wear: 1.15, desc: 'Drenagem superior na chuva; rende menos no asfalto seco.' }
+];
+const TCS_LABELS = ['Desligado', 'Suave (GT)', 'Forte'];
+function defaultTune() { return { tire: 1, tcs: 1, gears: 0, susBal: 0, susDamp: 0, brakeBal: 0, aero: 0 }; }
+function tuneKey(cfg) { return cfg.rec ? 'u' + cfg.rec.uid : 'c_' + (cfg.base || cfg.spec).id; }
+function getTune(cfg) {
+  SAVE.tunes = SAVE.tunes || {};
+  const k = tuneKey(cfg);
+  if (!SAVE.tunes[k]) SAVE.tunes[k] = defaultTune();
+  return Object.assign(defaultTune(), SAVE.tunes[k]);
+}
+function saveTune(cfg, t) {
+  SAVE.tunes = SAVE.tunes || {};
+  SAVE.tunes[tuneKey(cfg)] = Object.assign({}, t);
+  persist();
+}
+function tuneCaps(spec, rec) {
+  const p = rec ? (rec.parts || {}) : null;
+  const stock = spec.cls === 'S';
+  const factoryRace = !rec && (spec.cls === 'A' || spec.cls === 'B');
+  return {
+    gears: !spec.ev && (stock || (p ? ((p.ecu || 0) >= 1 || (p.eng || 0) >= 2) : spec.cls === 'A')),
+    sus: stock || (p ? (p.sus || 0) >= 2 : factoryRace),
+    brk: stock || (p ? (p.brk || 0) >= 2 : factoryRace),
+    aero: stock || (spec.downforce || 0) >= 0.35 || (p ? (p.aero || 0) >= 2 : false)
+  };
+}
+function applyTuneToSpec(baseSpec, rec, tune) {
+  const s = Object.assign({}, baseSpec);
+  const t = tune || defaultTune();
+  const caps = tuneCaps(baseSpec, rec);
+  s.tcsLevel = clamp(t.tcs | 0, 0, 2);
+  if (caps.gears) s.gearScale = 1 + clamp(t.gears | 0, -5, 5) * 0.024;
+  if (caps.sus) { s.susBal = clamp(t.susBal | 0, -5, 5); s.susDamp = clamp(t.susDamp | 0, -3, 3); }
+  if (caps.brk) s.brakeBal = clamp(t.brakeBal | 0, -5, 5);
+  if (caps.aero) {
+    const a = clamp(t.aero | 0, -3, 5);
+    s.downforce = Math.max(0, (s.downforce || 0) * (1 + a * 0.08) + Math.max(0, a) * 0.03);
+    s.aeroDrag = a * 0.025;
+  }
+  return s;
+}
+function buildPreGrid(cfg) {
+  const base = cfg.base || cfg.spec;
+  const tt = cfg.kind === 'tt' || cfg.kind === 'test';
+  const total = tt ? 1 : (cfg.ai ? cfg.ai.length : cfg.opp) + 1;
+  const myPaint = cfg.paint || (base.brand === 'stock' ? LIVERIES[0].id : base.color);
+  const pal = PAINTS.filter(p => p !== myPaint);
+  const livPool = LIVERIES.filter(l => l.id !== myPaint).sort(() => Math.random() - 0.5);
+  const names = AI_NAMES.slice().sort(() => Math.random() - 0.5);
+  const D = cfg.diff;
+  const out = [];
+  for (let k = 0; k < total; k++) {
+    const isP = k === total - 1, a = cfg.ai && !isP ? cfg.ai[k] : null;
+    const cs = isP ? cfg.spec : a ? a.spec : pickGrid(base, cfg.grid | 0);
+    const vs = isP ? base : cs;
+    let color = isP ? myPaint : a && a.color ? a.color : vs.brand === 'stock' ? livPool[k % livPool.length].id : (colorsOf(vs).length ? colorsOf(vs)[(k * 3 + 1) % colorsOf(vs).length].hex : pal[(k * 3 + 1) % pal.length]);
+    if (!isP && vs.brand !== 'stock' && vs.id === base.id && color === myPaint) color = pal[k % pal.length];
+    const [vcol] = visualOf(vs, color);
+    const full = isP ? 'Você' : a && a.name ? a.name : names[k % names.length];
+    const skill = isP ? 0.9 : lerp(D.lo, D.hi, Math.random());
+    out.push({ isP, spec: cs, visSpec: vs, color, swatch: vcol, name: full, skill });
+  }
+  return out;
+}
+function openPreRace(cfg, backAct) {
+  if (GS.race) endRace();
+  hideIntroUI(); exitFreeCam(true);
+  GS.state = 'menu';
+  GS.preCfg = cfg;
+  GS.preBack = backAct || 'toSetup';
+  GS.preTab = 'setup';
+  cfg.preGrid = buildPreGrid(cfg);
+  const base = cfg.base || cfg.spec;
+  GS.carIdx = CARS.indexOf(base);
+  GS.prePaint = cfg.paint || (base.brand === 'stock' ? LIVERIES[0].id : base.color);
+  // sugere composto de chuva automaticamente se chover e o usuário ainda não personalizou
+  const k = tuneKey(cfg);
+  if (!SAVE.tunes || !SAVE.tunes[k]) {
+    const t = defaultTune();
+    if ((cfg.weather | 0) === 2) t.tire = 3;
+    saveTune(cfg, t);
+  }
+  setGarageMode(true);
+  resetMenuCam(true);
+  applyRes();
+  document.body.classList.remove('has-strip');
+  show('sPreRace');
+  refreshGarageCar();
+  setCrumb('Paddock · ' + TRACKS[cfg.track].short);
+  renderPreRace();
+}
+function renderPreRace(keepFocus) {
+  const cfg = GS.preCfg; if (!cfg) return;
+  const def = TRACKS[cfg.track], base = cfg.base || cfg.spec, tune = getTune(cfg);
+  const caps = tuneCaps(cfg.spec, cfg.rec);
+  const comp = TIRE_COMPOUNDS[clamp(tune.tire | 0, 0, TIRE_COMPOUNDS.length - 1)];
+  const tunedSpec = applyTuneToSpec(cfg.spec, cfg.rec, tune);
+  const D = derive(tunedSpec);
+  const wet = (cfg.weather | 0) === 2;
+  const compGrip = wet ? comp.wetGrip : comp.grip;
+  const gripPct = Math.round(tunedSpec.grip * compGrip / base.grip * 100);
+  const tt = cfg.kind === 'tt';
+  $('preCrumb').textContent = (cfg.title ? cfg.title + ' · ' : '') + 'Paddock Box 01';
+  $('preTitle').textContent = BRANDS[base.brand].name + ' ' + base.model;
+  $('preMeta').innerHTML = `<span><b>${def.name}</b><br>${PRESETS[TIMES[cfg.time]].label} · ${WEATHERS[cfg.weather | 0][1]}${cfg.dir ? ' · Reverso' : ''}</span><span style="text-align:right"><b>${tt ? 'Time Trial' : cfg.laps + (cfg.laps > 1 ? ' voltas' : ' volta')}</b><br>${tt ? 'Sessão livre' : (cfg.preGrid.length) + ' carros no grid'}</span>`;
+  document.querySelectorAll('#preTabs .tab').forEach(b => b.classList.toggle('on', b.dataset.id === GS.preTab));
+  const isSetup = GS.preTab === 'setup';
+  $('preTabSetup').classList.toggle('hidden', !isSetup);
+  $('preTabGrid').classList.toggle('hidden', isSetup);
+
+  const cv = Math.round(tunedSpec.power * 1.36);
+  const topKmh = Math.round(D.vtop * 3.6);
+  $('preStats').innerHTML = [
+    ['Potência', cv + ' cv'],
+    ['Peso', Math.round(tunedSpec.mass) + ' kg'],
+    ['Vel. máx. est.', topKmh + ' km/h'],
+    ['Aderência efetiva', gripPct + '% (' + comp.name + ')']
+  ].map(r => `<span class="k">${r[0]}</span><span></span><span class="v">${r[1]}</span>`).join('');
+
+  const fmtSigned = (v, neg, zero, pos) => v === 0 ? zero : (v > 0 ? '+' + v + ' ' + pos : v + ' ' + neg);
+  const mkRow = (opt, lab, sub, valHtml, locked, tip) =>
+    `<div class="row nav ${locked ? 'locked' : ''}" data-opt="${opt}" data-tip="${tip.replace(/"/g, '&quot;')}">
+      <span class="lab">${lab}<span class="tune-sub">${sub}</span></span>
+      <span class="val"><button class="arr" data-d="-1">◀</button><span>${valHtml}</span><button class="arr" data-d="1">▶</button></span>
+    </div>`;
+
+  const rows = [];
+  rows.push(mkRow('preTire', 'Composto de pneus', comp.desc, `<i class="tbadge" style="background:${comp.color}"></i>${comp.name}`, false,
+    `Pneus ${comp.name}: aderência ${Math.round(compGrip * 100)}%, desgaste ${Math.round(comp.wear * 100)}%.`));
+  rows.push(mkRow('preTcs', 'Controle de tração (TCS)', 'Controla a patinagem nas arrancadas e saídas de curva.', TCS_LABELS[tune.tcs | 0], false,
+    'Suave (GT) oferece equilíbrio entre estabilidade e velocidade.'));
+  rows.push(mkRow('preGears', 'Relação de marchas',
+    base.ev ? 'Transmissão fixa (elétrico).' : caps.gears ? 'Curto acelera mais; longo aumenta a velocidade final.' : 'Bloqueado · Requer Remapeamento (ECU) ou Motor Estágio 2.',
+    base.ev ? 'Fixa' : caps.gears ? fmtSigned(tune.gears | 0, 'Curto', 'Padrão', 'Longo') : 'Bloqueado', !caps.gears,
+    caps.gears ? 'Ajusta a relação final do câmbio.' : 'Instale Remapeamento da central ou Preparação do motor Estágio 2 na Oficina.'));
+  rows.push(mkRow('preSusBal', 'Balanço de suspensão',
+    caps.sus ? 'Ajusta tendência entre estabilidade e agilidade em curva.' : 'Bloqueado · Requer Suspensão Ajustável (Nível 2+).',
+    caps.sus ? fmtSigned(tune.susBal | 0, 'Estável', 'Neutro', 'Ágil') : 'Bloqueado', !caps.sus,
+    caps.sus ? 'Negativo reduz saídas de traseira; positivo deixa a frente mais viva.' : 'Instale Suspensão Ajustável na Oficina para liberar este ajuste.'));
+  rows.push(mkRow('preSusDamp', 'Amortecimento',
+    caps.sus ? 'Mais rígido estabiliza respostas rápidas; macio perdoa zebras.' : 'Bloqueado · Requer Suspensão Ajustável (Nível 2+).',
+    caps.sus ? fmtSigned(tune.susDamp | 0, 'Macia', 'Padrão', 'Rígida') : 'Bloqueado', !caps.sus,
+    caps.sus ? 'Altera o amortecimento de guinada e estabilidade.' : 'Instale Suspensão Ajustável na Oficina.'));
+  rows.push(mkRow('preBrakeBal', 'Balanço de freios',
+    caps.brk ? 'Distribuição da frenagem entre eixo dianteiro e traseiro.' : 'Bloqueado · Requer Freios de Pista (Nível 2+).',
+    caps.brk ? fmtSigned(tune.brakeBal | 0, 'Traseiro', '68/32', 'Dianteiro') : 'Bloqueado', !caps.brk,
+    caps.brk ? 'Mais dianteiro estabiliza frenagens fortes; mais traseiro ajuda a apontar o carro.' : 'Instale Freios de Pista (Nível 2+) na Oficina.'));
+  rows.push(mkRow('preAero', 'Aerodinâmica (Asa)',
+    caps.aero ? 'Mais carga dá aderência em alta; menos carga ganha reta.' : 'Bloqueado · Requer Aerodinâmica Asa (Nível 2+).',
+    caps.aero ? fmtSigned(tune.aero | 0, 'Reta', 'Padrão', 'Curva') : 'Bloqueado', !caps.aero,
+    caps.aero ? 'Regula o ângulo da asa e a pressão aerodinâmica.' : 'Instale Aerodinâmica (Asa, Nível 2+) na Oficina.'));
+  $('preRows').innerHTML = rows.join('');
+
+  const unlockedCount = [caps.gears, caps.sus, caps.brk, caps.aero].filter(Boolean).length;
+  let note = wet && comp.id !== 'chuva'
+    ? 'Atenção: previsão de chuva! Pneus de Chuva oferecem muito mais aderência na pista molhada.'
+    : !wet && comp.id === 'chuva'
+      ? 'Pista seca: pneus Duro, Médio ou Macio têm melhor rendimento que o composto de Chuva.'
+      : unlockedCount === 0
+        ? 'Instale peças ajustáveis na Oficina (Suspensão N2, Freios N2, Asa N2 ou ECU) para desbloquear ajustes finos neste carro.'
+        : 'Ajustes salvos automaticamente para este carro. Arraste sobre o carro no box para inspecioná-lo em 360°.';
+  $('preNote').textContent = note;
+
+  if (tt) {
+    $('preGridNote').textContent = 'Time Trial: volta solo contra o carro fantasma da sua melhor volta na sessão.';
+    $('preGridTbl').innerHTML = `<tr class="me"><td class="gp">1º</td><td class="gc"><u style="background:${cfg.preGrid[0].swatch}"></u></td><td>Você</td><td class="gcar">${BRANDS[base.brand].name} ${base.model}</td></tr>`;
+  } else {
+    $('preGridNote').textContent = `Grid de largada (${cfg.preGrid.length} carros). Você larga em ${cfg.preGrid.length}º lugar.`;
+    $('preGridTbl').innerHTML = cfg.preGrid.map((g, k) =>
+      `<tr class="${g.isP ? 'me' : ''}"><td class="gp">${k + 1}º</td><td class="gc"><u style="background:${g.swatch}"></u></td><td>${g.name}</td><td class="gcar">${BRANDS[g.visSpec.brand].name} ${g.visSpec.model}</td></tr>`
+    ).join('');
+  }
+  collectNav(keepFocus);
+}
+function changePreOpt(k, d) {
+  const cfg = GS.preCfg; if (!cfg) return;
+  const t = getTune(cfg), caps = tuneCaps(cfg.spec, cfg.rec);
+  const cyc = (v, n) => (v + d + n) % n;
+  if (k === 'preTire') t.tire = cyc(t.tire | 0, TIRE_COMPOUNDS.length);
+  else if (k === 'preTcs') t.tcs = cyc(t.tcs | 0, TCS_LABELS.length);
+  else if (k === 'preGears' && caps.gears) t.gears = clamp((t.gears | 0) + d, -5, 5);
+  else if (k === 'preSusBal' && caps.sus) t.susBal = clamp((t.susBal | 0) + d, -5, 5);
+  else if (k === 'preSusDamp' && caps.sus) t.susDamp = clamp((t.susDamp | 0) + d, -3, 3);
+  else if (k === 'preBrakeBal' && caps.brk) t.brakeBal = clamp((t.brakeBal | 0) + d, -5, 5);
+  else if (k === 'preAero' && caps.aero) t.aero = clamp((t.aero | 0) + d, -3, 5);
+  else return;
+  saveTune(cfg, t);
+  renderPreRace(true);
+}
+
 // ---------- configuração da corrida e início ----------
 const GRID_OPTS = ['Mesmo modelo', 'Mesma classe', 'Desempenho parecido'];
 function quickCfg() {
@@ -5505,33 +6063,42 @@ function testMarker(T, i0, i1, color) {
 }
 function startRace(cfgIn) {
   if (GS.race) endRace();
+  setGarageMode(false);
   audioInit();
   const cfg = cfgIn || GS.lastCfg || quickCfg(); GS.lastCfg = cfg;
   const s = { track: cfg.track, laps: cfg.laps, opp: cfg.opp, time: cfg.time, dir: cfg.dir || 0, weather: cfg.weather | 0, line: GS.setup.line };
   const weather = WEATHERS[s.weather][0], grip = weather === 'chuva' ? 0.82 : 1;
   const def = TRACKS[s.track], TRk = getTR(s.track), T = s.dir ? TRk.rev : TRk.fwd;
-  const spec = cfg.spec, base = cfg.base || spec, test = cfg.kind === 'test', tt = cfg.kind === 'tt' || test;
+  const base = cfg.base || cfg.spec, test = cfg.kind === 'test', tt = cfg.kind === 'tt' || test;
+  const tune = test ? defaultTune() : (cfg.tune || getTune(cfg));
+  const comp = TIRE_COMPOUNDS[clamp(tune.tire | 0, 0, TIRE_COMPOUNDS.length - 1)];
+  const spec = test ? cfg.spec : applyTuneToSpec(cfg.spec, cfg.rec, tune);
+  const compGrip = test ? 1 : (weather === 'chuva' ? comp.wetGrip : comp.grip);
+  const compWear = test ? 1 : comp.wear;
   musicStop();
   const rl = $('rLoad'); rl.classList.add('instant', 'show'); void rl.offsetWidth; rl.classList.remove('instant');
   clearSkids();
   const passN = test && cfg.test.type === 'pass' ? cfg.test.n : 0;
-  const total = passN ? passN + 1 : tt ? 1 : (cfg.ai ? cfg.ai.length : s.opp) + 1, cars = [];
+  const preG = !test && cfg.preGrid && cfg.preGrid.length ? cfg.preGrid : null;
+  const total = preG ? preG.length : (passN ? passN + 1 : tt ? 1 : (cfg.ai ? cfg.ai.length : s.opp) + 1), cars = [];
   const myPaint = cfg.paint || (base.brand === 'stock' ? LIVERIES[0].id : base.color);
   const pal = PAINTS.filter(p => p !== myPaint);
   const livPool = LIVERIES.filter(l => l.id !== myPaint).sort(() => Math.random() - 0.5);
   const names = AI_NAMES.slice().sort(() => Math.random() - 0.5);
   const D = cfg.diff;
   for (let k = 0; k < total; k++) {
-    const isP = k === total - 1, a = cfg.ai && !isP ? cfg.ai[k] : null;
-    const cs = isP ? spec : a ? a.spec : passN ? spec : pickGrid(base, cfg.grid | 0);
-    const vs = isP ? base : cs;
-    let color = isP ? myPaint : a && a.color ? a.color : vs.brand === 'stock' ? livPool[k % livPool.length].id : (colorsOf(vs).length ? colorsOf(vs)[(k * 3 + 1) % colorsOf(vs).length].hex : pal[(k * 3 + 1) % pal.length]);
-    if (!isP && vs.brand !== 'stock' && vs.id === base.id && color === myPaint) color = pal[k % pal.length];
-    const skill = isP ? 0.9 : lerp(D.lo, D.hi, Math.random());
-    const full = isP ? 'Você' : a && a.name ? a.name : names[k % names.length];
+    const pg = preG ? preG[k] : null;
+    const isP = pg ? pg.isP : (k === total - 1), a = cfg.ai && !isP ? cfg.ai[k] : null;
+    const cs = isP ? spec : pg ? pg.spec : a ? a.spec : passN ? spec : pickGrid(base, cfg.grid | 0);
+    const vs = isP ? base : pg ? pg.visSpec : cs;
+    let color = isP ? myPaint : pg ? pg.color : a && a.color ? a.color : vs.brand === 'stock' ? livPool[k % livPool.length].id : (colorsOf(vs).length ? colorsOf(vs)[(k * 3 + 1) % colorsOf(vs).length].hex : pal[(k * 3 + 1) % pal.length]);
+    if (!isP && !pg && vs.brand !== 'stock' && vs.id === base.id && color === myPaint) color = pal[k % pal.length];
+    const skill = isP ? 0.9 : pg ? pg.skill : lerp(D.lo, D.hi, Math.random());
+    const full = isP ? 'Você' : pg ? pg.name : a && a.name ? a.name : names[k % names.length];
     const short = isP ? 'Você' : full.split(' ')[0][0] + '. ' + full.split(' ').slice(-1)[0];
     const [vcol, vopt] = visualOf(vs, color);
-    const c = newCar(cs, { ai: !isP, name: full, short, color: vcol, skill, powMul: isP ? 1 : D.pow, skidLast: [null, null], manual: isP && !!SAVE.opts.trans && !cs.ev });
+    const c = newCar(cs, { ai: !isP, name: full, short, color: vcol, skill, powMul: isP ? 1 : D.pow, skidLast: [null, null], manual: isP && !!SAVE.opts.trans && !cs.ev,
+      compGrip: isP ? compGrip : 1, compWear: isP ? compWear : 1, compName: isP ? comp.name : 'Médio' });
     if (test && isP) {
       const g = testGeometry(cfg.test), back = cfg.test.type === 'lap' ? Math.round(6 / T.ds) : 0;
       placeOnTrack(c, T, g.i0 - back, 0); const v0 = cfg.test.v0 / 3.6; c.vx0 = Math.sin(c.h) * v0; c.vz0 = Math.cos(c.h) * v0;
@@ -5539,7 +6106,7 @@ function startRace(cfgIn) {
       const g = testGeometry(cfg.test); placeOnTrack(c, T, g.i0 + Math.round((PASS_GAP0 + k * PASS_GAP) / T.ds), -(RW - 2.3));
       c.tp = PASS_GAP0 + k * PASS_GAP; c.tps = null; c.powMul = PASS_POW; c.skill = PASS_SKILL; c.forceOff = -(RW - 2.3); // adversários seguram a faixa da direita, deixando a esquerda livre const v0 = cfg.test.v0 / 3.6 * 0.8; c.vx0 = Math.sin(c.h) * v0; c.vz0 = Math.cos(c.h) * v0;
     } else { const sm = -10 - k * 7.5, lat = k % 2 ? -2.8 : 2.8; placeOnTrack(c, T, T.N + Math.round(sm / T.ds), lat); }
-    c.prof = speedProfile(T, cs.grip * grip, passN && !isP ? PASS_SKILL : skill, cs.drive);
+    c.prof = speedProfile(T, cs.grip * grip * (isP ? compGrip : 1), passN && !isP ? PASS_SKILL : skill, cs.drive);
     c.vis = makeCarVisual(vs, vcol, null, vopt);
     syncCarVis(c, T, 0);
     cars.push(c);
@@ -5548,7 +6115,7 @@ function startRace(cfgIn) {
   setVoice(base);
   const line = s.line ? buildRacingLine(T, s.line) : null;
   const R = GS.race = { cfg, weather, grip, env: { grip }, ev: cfg.ev && !cfg.cup ? cfg.ev : null, trackIdx: s.track, time: s.time, diffLabel: D.label, k: tt ? null : kudosNew(), paid: false, def, tt: cfg.kind === 'tt', test: null, T, cars, player, line,
-    lineProf: speedProfile(T, spec.grip * grip, 0.97, spec.drive), worldReady: false, ghost: null, ghostVis: null, rec: [], ref: null, curRef: null, gp: 0, t: 0, cd: 3.6, laps: tt ? Infinity : s.laps, acc: 0, wrongT: 0, sector: -1, sectorT: 0, finishT: 0, goT: 0, toastT: 0, lastCd: 4, loadT: 0, droneT: 0, shot: -1, markers: [] };
+    lineProf: speedProfile(T, spec.grip * grip * compGrip, 0.97, spec.drive), worldReady: false, ghost: null, ghostVis: null, rec: [], ref: null, curRef: null, gp: 0, t: 0, cd: 3.6, laps: tt ? Infinity : s.laps, acc: 0, wrongT: 0, sector: -1, sectorT: 0, finishT: 0, goT: 0, toastT: 0, lastCd: 4, loadT: 0, droneT: 0, shot: -1, markers: [] };
   pitSetup(R, cfg.pit || null);
   if (cfg.pit) R.T.lenKm = R.T.len / 1000;
   if (test) {
@@ -5571,6 +6138,7 @@ function startRace(cfgIn) {
   const fmtT = v => R.test.tg.score ? Math.round(v).toLocaleString('pt-BR') + ' pts' : fmtTime(v);
   const F = test ? [['Prova', { stop: 'Frenagem em zona', seg: 'Trecho cronometrado', lap: 'Volta lançada', cones: 'Slalom de cones', pass: 'Ultrapassagens', drift: 'Pontos de drift' }[cfg.test.type]], ['Carro', BRANDS[spec.brand].name + ' ' + spec.model], ['Ouro', fmtT(R.test.tg.ouro)], ['Prata', fmtT(R.test.tg.prata)], ['Bronze', fmtT(R.test.tg.bronze)]]
     : [['Extensão', (T.len / 1000).toFixed(2).replace('.', ',') + ' km'], R.tt ? ['Modo', 'Voltas livres'] : ['Voltas', s.laps], ['Carro', BRANDS[base.brand].name + ' ' + base.model + (cfg.rec ? ' (' + Math.round(spec.power * 1.36) + ' cv efetivos)' : '')],
+      ['Pneus e TCS', comp.name + ' · TCS ' + TCS_LABELS[tune.tcs | 0]],
       R.tt ? ['Fantasma', 'Melhor volta da sessão'] : ['Adversários', (total - 1) + ' (' + D.label.toLowerCase() + ')'], ['Horário e clima', PRESETS[TIMES[s.time]].label + ', ' + WEATHERS[s.weather][1].toLowerCase()], ['Recorde pessoal', fmtTime(SAVE.best[bestKey(def.id, base.id, T.reversed)] || Infinity)]];
   if (cfg.cup) F.push(['Campeonato', 'Etapa ' + (cfg.cup.round + 1) + ' de ' + cfg.cup.def.rounds.length]);
   if (cfg.pit) F.push(['Boxes', cfg.pit === 'req' ? 'Parada obrigatória para troca de pneus (tecla B, botão B ou Box)' : 'Pneus se desgastam; parada opcional (tecla B)']);
@@ -5684,8 +6252,8 @@ function pitSetup(R, mode) {
 function pitStep(R, c, dt) {
   if (!R.wear) return null;
   const L = R.T.len, ps = c.pitPrevS === undefined ? c.s : c.pitPrevS; c.pitPrevS = c.s;
-  // desgaste: distância percorrida, mais rápido quando os pneus escorregam
-  c.tw = Math.min(1, c.tw + c.spd * dt * R.wearRate * (1 + 1.2 * Math.min(1, Math.max(c.slipR, c.slipF * 0.8))));
+  // desgaste: distância percorrida, mais rápido quando os pneus escorregam e ajustado pelo composto (Duro/Médio/Macio)
+  c.tw = Math.min(1, c.tw + c.spd * dt * R.wearRate * (c.compWear || 1) * (1 + 1.2 * Math.min(1, Math.max(c.slipR, c.slipF * 0.8))));
   c.gripMul = 1 - 0.2 * Math.pow(c.tw, 1.5);
   if (c.ai && !c.pitReq && !c.pitState && !c.pitDone && !c.finished && (c.lap >= c.pitLap || c.tw > 0.8) && c.lap < R.laps) c.pitReq = true;
   const inMark = L - PIT_IN, passed = (m) => c.s >= ps ? (ps < m && c.s >= m) : (ps - c.s > L / 2) && (m > ps || m <= c.s);
@@ -5731,11 +6299,16 @@ function setChips() {
   }
   $('chips').innerHTML = chips.map(c => `<span class="chip"><img src="${ASSETS.icons[c[0]]}" alt=""><b>${c[1]}</b></span>`).join('');
 }
-const SCREEN_BAR = { sTitle: 'main', sCareer: 'career', sEvents: 'career', sEvent: 'career', sCar: 'back', sSetup: 'back', sControls: 'back', sOptions: 'back', sSave: 'back', sPause: 'none', sResults: 'none' };
+const SCREEN_BAR = { sTitle: 'main', sCareer: 'career', sEvents: 'career', sEvent: 'career', sCar: 'back', sSetup: 'back', sPreRace: 'back', sControls: 'back', sOptions: 'back', sSave: 'back', sPause: 'none', sResults: 'none' };
 function show(id, keepFocus) {
   document.querySelectorAll('.scr.show').forEach(s => { if (s.id !== id) s.classList.remove('show'); });
   curScr = id || null;
+  if (id !== 'sPreRace' && GS.paddock) setGarageMode(false);
   const inMenu = !!id && GS.state === 'menu';
+  if (!inMenu) {
+    document.body.classList.remove('menu-orbit', 'dragging');
+    const oh = $('orbitHint'); if (oh) oh.classList.remove('show');
+  }
   document.body.classList.toggle('no-shell', !!id && !inMenu);
   $('topbar').classList.toggle('show', inMenu); $('foot').classList.toggle('show', inMenu);
   if (!STRIP_SCREENS.has(id)) document.body.classList.remove('has-strip');
@@ -5751,12 +6324,16 @@ function show(id, keepFocus) {
 }
 function collectNav(keepFocus) {
   const prev = navItems[navI];
+  const prevOpt = prev && prev.dataset ? prev.dataset.opt : null;
+  const prevAct = prev && prev.dataset ? (prev.dataset.act ? prev.dataset.act + '|' + (prev.dataset.id || '') : null) : null;
   const el = curScr ? $(curScr) : null;
   const strip = document.body.classList.contains('has-strip') ? [...document.querySelectorAll('#strip .nav')] : [];
-  const panel = el ? [...el.querySelectorAll('.nav:not(.hidden)')] : [];
+  const panel = el ? [...el.querySelectorAll('.nav:not(.hidden)')].filter(n => !n.closest('.hidden')) : [];
   const bar = $('foot').classList.contains('show') ? [...document.querySelectorAll('#bar .nav')] : [];
   navItems = [...strip, ...panel, ...bar];
   let k = keepFocus && prev ? navItems.indexOf(prev) : -1;
+  if (keepFocus && k < 0 && prevOpt) k = navItems.findIndex(n => n.dataset && n.dataset.opt === prevOpt);
+  if (keepFocus && k < 0 && prevAct) k = navItems.findIndex(n => n.dataset && n.dataset.act && (n.dataset.act + '|' + (n.dataset.id || '')) === prevAct);
   if (k < 0) { const first = panel.find(n => !n.classList.contains('dis')) || panel[0]; k = strip.length ? navItems.indexOf(strip.find(n => n.classList.contains('sel')) || strip[0]) : first ? navItems.indexOf(first) : navItems.length ? navItems.length - bar.length : 0; }
   navI = clamp(k, 0, Math.max(0, navItems.length - 1)); focusNav(true);
 }
@@ -5808,7 +6385,7 @@ function navOk() {
 }
 function navBack() {
   if (GS.state === 'paused' && GS.freeCam) { exitFreeCam(); return; }
-  const back = { sCar: GS.carCtx === 'garage' || GS.carCtx === 'dealer' ? 'toCareer' : 'toTitle', sSetup: 'toCar', sControls: 'toTitle', sOptions: 'toTitle', sPause: 'resume',
+  const back = { sCar: GS.carCtx === 'garage' || GS.carCtx === 'dealer' ? 'toCareer' : 'toTitle', sSetup: 'toCar', sPreRace: 'preBack', sControls: 'toTitle', sOptions: 'toTitle', sPause: 'resume',
     sCareer: 'toTitle', sEvents: 'toCareer', sEvent: 'toEvents', sSave: 'toOptions' }[curScr];
   if (back) act(back);
 }
@@ -5896,8 +6473,8 @@ function act(a, id) {
     case 'toEvents': GS.genBar = 'career'; renderEvents2(); break;
     case 'evPick': GS.evSel = id; document.querySelectorAll('#rowB .mc').forEach(x => x.classList.toggle('sel', x.dataset.id === id)); renderEventPanel(); break;
     case 'evCar': CR().cur = +id; persist(); renderEventPanel(); break;
-    case 'evGo': { const e = EVENTS2.find(x => x.id === GS.evSel), C = CR(); if (e.type === 'cup') { if (!C.cup || C.cup.id !== e.id) C.cup = cupStart(e, carById(curCar().id), C.cur); persist(); startRace(careerCfg(e, e.rounds[C.cup.round])); } else startRace(careerCfg(e)); break; }
-    case 'cupNext': { const cup = GS.race && GS.race.cfg.cup; if (!cup) break; if (GS.race.cfg.arcadeCup) startRace(champCfg(cup.def, cup)); else { const C = CR(); if (!C.cup) break; startRace(careerCfg(C.cup.def, C.cup.def.rounds[C.cup.round])); } break; }
+    case 'evGo': { const e = EVENTS2.find(x => x.id === GS.evSel), C = CR(); if (e.type === 'cup') { if (!C.cup || C.cup.id !== e.id) C.cup = cupStart(e, carById(curCar().id), C.cur); persist(); openPreRace(careerCfg(e, e.rounds[C.cup.round]), 'toEvents'); } else openPreRace(careerCfg(e), 'toEvents'); break; }
+    case 'cupNext': { const cup = GS.race && GS.race.cfg.cup; if (!cup) break; if (GS.race.cfg.arcadeCup) openPreRace(champCfg(cup.def, cup), 'toChamps'); else { const C = CR(); if (!C.cup) break; openPreRace(careerCfg(C.cup.def, C.cup.def.rounds[C.cup.round]), 'toEvents'); } break; }
     case 'toLicenses': if (GS.state !== 'menu') toMenu(null); GS.genBar = 'career'; GS.mode = 'career'; renderLicenses(); break;
     case 'licPick': GS.licSel = id; GS.testSel = null; renderLicenses(true); break;
     case 'testPick': GS.testSel = id; document.querySelectorAll('#rowB .mc').forEach(x => x.classList.toggle('sel', x.dataset.id === id)); renderLicenses(true); break;
@@ -5913,11 +6490,11 @@ function act(a, id) {
     case 'toDaily': if (GS.state !== 'menu') toMenu(null); GS.genBar = 'main'; renderDaily(); break;
     case 'dPick': GS.dSel = id; renderDaily(true); break;
     case 'dCar': CR().cur = +id; persist(); renderDaily(true); break;
-    case 'dGo': { const it = dailyGen().find(i => i.id === GS.dSel), e = Object.assign({}, it, { name: it.name }); const cfg = careerCfg(e); cfg.ev = null; cfg.daily = it; cfg.title = it.name; startRace(cfg); break; }
+    case 'dGo': { const it = dailyGen().find(i => i.id === GS.dSel), e = Object.assign({}, it, { name: it.name }); const cfg = careerCfg(e); cfg.ev = null; cfg.daily = it; cfg.title = it.name; openPreRace(cfg, 'toDaily'); break; }
     case 'toChamps': if (GS.state !== 'menu') toMenu(null); GS.genBar = 'main'; GS.champPick = false; renderChamps(); break;
     case 'chPick': GS.chSel = id; renderChamps(true); break;
     case 'chCar': GS.champPick = true; GS.mode = 'race'; GS.carCtx = 'quick'; act('toBrands'); break;
-    case 'chGo': { const ch = [...ARCADE_CHAMPS, { id: 'custom', name: 'Campeonato personalizado', desc: '', rounds: (SAVE.custom || { rounds: [] }).rounds }].find(c => c.id === GS.chSel); if (!ch.rounds.length) break; GS.gridMode = GS.setup.grid | 0; const cup = cupStart(ch, CARS[GS.carIdx]); startRace(champCfg(ch, cup)); break; }
+    case 'chGo': { const ch = [...ARCADE_CHAMPS, { id: 'custom', name: 'Campeonato personalizado', desc: '', rounds: (SAVE.custom || { rounds: [] }).rounds }].find(c => c.id === GS.chSel); if (!ch.rounds.length) break; GS.gridMode = GS.setup.grid | 0; const cup = cupStart(ch, CARS[GS.carIdx]); openPreRace(champCfg(ch, cup), 'toChamps'); break; }
     case 'toCustom': GS.genBar = 'main'; renderCustom(); break;
     case 'cuAdd': { SAVE.custom = SAVE.custom || { rounds: [] }; const s = GS.setup; SAVE.custom.rounds.push({ track: TRACKS[s.track].id, laps: s.laps, time: s.time, weather: s.weather | 0 }); persist(); renderCustom(); break; }
     case 'cuDel': SAVE.custom.rounds.splice(+id, 1); persist(); renderCustom(); break;
@@ -5938,7 +6515,11 @@ function act(a, id) {
     case 'toSetup': document.body.classList.remove('has-strip'); show('sSetup'); setCrumb((GS.mode === 'tt' ? 'Time Trial' : 'Corrida rápida') + ' / Configuração'); renderSetup(); break;
     case 'toControls': show('sControls'); setCrumb('Controles'); break;
     case 'toOptions': show('sOptions'); setCrumb('Opções'); renderOptions(); break;
-    case 'start': if (GS.customEdit) { GS.customEdit = false; renderCustom(); break; } startRace(quickCfg()); break;
+    case 'start': if (GS.customEdit) { GS.customEdit = false; renderCustom(); break; } openPreRace(quickCfg(), 'toSetup'); break;
+    case 'preTab': GS.preTab = id; renderPreRace(false); break;
+    case 'preGo': { const cfg = GS.preCfg; if (!cfg) break; cfg.tune = getTune(cfg); startRace(cfg); break; }
+    case 'preReset': { const cfg = GS.preCfg; if (!cfg) break; const t = defaultTune(); if ((cfg.weather | 0) === 2) t.tire = 3; saveTune(cfg, t); renderPreRace(true); break; }
+    case 'preBack': setGarageMode(false); act(GS.preBack || 'toSetup'); break;
     case 'resume': exitFreeCam(true); if (GS.state === 'paused') { GS.state = GS.prevState; show(null); $('hud').classList.remove('hidden'); if (IS_TOUCH) $('touch').classList.remove('hidden'); } break;
     case 'restart': startRace(GS.lastCfg); break;
     case 'resCareer': act('toCareer'); break;
@@ -5951,6 +6532,7 @@ function fmtTime(t) {
   return m + ':' + (s < 10 ? '0' : '') + s.toFixed(3).replace('.', ',');
 }
 function paintOf(i) {
+  if (curScr === 'sPreRace' && GS.prePaint) return GS.prePaint;
   if (GS.carCtx === 'garage' && GS.garageUid) { const r = recOf(GS.garageUid); if (r && carById(r.id) === CARS[i]) return GS.paintPreview || r.paint || CARS[i].color; }
   if (GS.carCtx === 'used') return CARS[i].color;
   return SAVE.paint[CARS[i].id] || CARS[i].color;
@@ -6041,6 +6623,7 @@ function renderSetup() {
   $('setNote').textContent = tt ? 'Voltas livres, sem adversários. A melhor volta da sessão aparece como carro fantasma, e a diferença para ela é mostrada em tempo real.' : 'Todos os carros do grid são do modelo escolhido. Você larga em último.';
   const vals = { pit: ['Desligados', 'Desgaste, parada opcional', 'Parada obrigatória'][s.pit | 0], grid: GRID_OPTS[s.grid | 0], weather: WEATHERS[s.weather | 0][1], track: def.name, laps: s.laps, opp: s.opp, diff: DIFF[s.diff].label, time: PRESETS[TIMES[s.time]].label, dir: s.dir ? 'Reverso' : 'Normal', line: LINE_OPTS[s.line] };
   document.querySelectorAll('#sSetup [data-opt]').forEach(r => { r.querySelector('.val span').textContent = vals[r.dataset.opt]; r.classList.toggle('hidden', tt && ['laps', 'opp', 'diff', 'pit', 'grid'].includes(r.dataset.opt)); });
+  const sb = $('setupStartBtn'); if (sb) sb.textContent = GS.customEdit ? 'Confirmar etapa' : 'Ir para o Paddock';
   collectNav(true);
 }
 function renderOptions() {
@@ -6049,6 +6632,7 @@ function renderOptions() {
   document.querySelectorAll('#sOptions [data-opt]').forEach(r => r.querySelector('.val span').textContent = vals[r.dataset.opt]);
 }
 function changeOpt(k, d) {
+  if (k && k.startsWith('pre')) { changePreOpt(k, d); return; }
   const s = GS.setup, o = SAVE.opts, cyc = (v, n) => (v + d + n) % n;
   switch (k) {
     case 'paint': { const cur = PAINTS.indexOf(paintOf(GS.carIdx)); setPaint(PAINTS[cyc(Math.max(0, cur), PAINTS.length)]); return; }
@@ -6095,11 +6679,83 @@ function refreshGarageCar() {
   vis.root.rotation.y = rot; vis.shadow.position.y = 0.01;
   G.car = { idx: GS.carIdx, paint: paintOf(GS.carIdx), vis, sil };
 }
+const CAM_DEF_YAW = 0.5, CAM_DEF_PITCH = 0.19, CAM_RESET_DELAY = 3.5;
+function resetMenuCam(instant) {
+  const mc = GS.camCtrl;
+  mc.dragging = false;
+  if (instant) { mc.yaw = CAM_DEF_YAW; mc.pitch = CAM_DEF_PITCH; mc.zoom = 1; mc.active = false; mc.idle = 99; }
+  else { mc.idle = CAM_RESET_DELAY; }
+}
+(function menuOrbitPointer() {
+  let drag = null;
+  const c = document.getElementById('c');
+  const canOrbit = () => GS.state === 'menu' && curScr && ['sCar', 'sPreRace', 'sGen', 'sSetup', 'sTitle', 'sCareer'].includes(curScr);
+  c.addEventListener('pointerdown', e => {
+    if (!canOrbit() || GS.freeCam) return;
+    drag = [e.clientX, e.clientY, e.pointerId];
+    GS.camCtrl.dragging = true; GS.camCtrl.active = true; GS.camCtrl.idle = 0;
+    document.body.classList.add('dragging');
+    try { c.setPointerCapture(e.pointerId); } catch (err) { }
+  });
+  c.addEventListener('pointermove', e => {
+    if (!drag || drag[2] !== e.pointerId || !canOrbit()) return;
+    const dx = e.clientX - drag[0], dy = e.clientY - drag[1];
+    GS.camCtrl.yaw = wrapA(GS.camCtrl.yaw - dx * 0.0085);
+    GS.camCtrl.pitch = clamp(GS.camCtrl.pitch + dy * 0.006, 0.05, 0.88);
+    GS.camCtrl.idle = 0;
+    drag[0] = e.clientX; drag[1] = e.clientY;
+  });
+  const end = e => {
+    if (!drag || (e && drag[2] !== e.pointerId)) return;
+    drag = null; GS.camCtrl.dragging = false;
+    document.body.classList.remove('dragging');
+  };
+  c.addEventListener('pointerup', end);
+  c.addEventListener('pointercancel', end);
+  c.addEventListener('wheel', e => {
+    if (!canOrbit() || GS.freeCam) return;
+    GS.camCtrl.zoom = clamp(GS.camCtrl.zoom + e.deltaY * 0.0008, 0.68, 1.38);
+    GS.camCtrl.active = true; GS.camCtrl.idle = 0;
+  }, { passive: true });
+})();
 function updateMenu(dt) {
   const G = GARAGE; if (!G.car) return;
-  G.car.vis.root.rotation.y += dt * 0.25;
-  G.car.vis.shadow.rotation.y = G.car.vis.root.rotation.y;
-  GS.orbit += dt * 0.05;
+  const mc = GS.camCtrl;
+  const canOrbit = curScr && ['sCar', 'sPreRace', 'sGen', 'sSetup', 'sTitle', 'sCareer'].includes(curScr);
+  document.body.classList.toggle('menu-orbit', !!canOrbit);
+  const showHint = curScr && (curScr === 'sCar' || curScr === 'sPreRace') && !mc.dragging;
+  const oh = $('orbitHint'); if (oh) oh.classList.toggle('show', !!showHint);
+  // controle analógico direito também gira a câmera na garagem/seleção
+  if (canOrbit) {
+    const p = pad();
+    if (p) {
+      const rx = Math.abs(p.axes[2] || 0) > 0.16 ? p.axes[2] : 0;
+      const ry = Math.abs(p.axes[3] || 0) > 0.16 ? p.axes[3] : 0;
+      if (rx || ry) {
+        mc.yaw = wrapA(mc.yaw - rx * dt * 1.9);
+        mc.pitch = clamp(mc.pitch + ry * dt * 1.2, 0.05, 0.88);
+        mc.active = true; mc.idle = 0;
+      }
+    }
+  }
+  if (mc.active && !mc.dragging) {
+    mc.idle += dt;
+    if (mc.idle >= CAM_RESET_DELAY) {
+      const k = 1 - Math.exp(-dt * 3.2);
+      mc.yaw = wrapA(mc.yaw + wrapA(CAM_DEF_YAW - mc.yaw) * k);
+      mc.pitch = lerp(mc.pitch, CAM_DEF_PITCH, k);
+      mc.zoom = lerp(mc.zoom, 1, k);
+      if (Math.abs(wrapA(CAM_DEF_YAW - mc.yaw)) < 0.008 && Math.abs(CAM_DEF_PITCH - mc.pitch) < 0.008 && Math.abs(1 - mc.zoom) < 0.008) {
+        mc.yaw = CAM_DEF_YAW; mc.pitch = CAM_DEF_PITCH; mc.zoom = 1; mc.active = false;
+      }
+    }
+  }
+  // pausa o giro automático do carro enquanto o usuário inspeciona manualmente
+  if (!mc.active) {
+    G.car.vis.root.rotation.y += dt * (GS.paddock ? 0.10 : 0.25);
+    G.car.vis.shadow.rotation.y = G.car.vis.root.rotation.y;
+    GS.orbit += dt * 0.05;
+  }
   const L = G.car.vis.B.L;
   // enquadra o carro inteiro na área livre entre a faixa, a barra inferior e o painel
   setViewOffset();
@@ -6107,8 +6763,12 @@ function updateMenu(dt) {
   const top = px('--tbH') + px('--stripH'), bot = px('--footH');
   const pnl = curScr && $(curScr).classList.contains('show') ? ($(curScr).querySelector('.panel') || {}).offsetWidth || 0 : 0;
   const vf = Math.max(0.25, (innerHeight - top - bot) / innerHeight), hf = Math.max(0.3, (innerWidth - pnl - 24) / innerWidth), asp = innerWidth / innerHeight, tf = Math.tan(19 * Math.PI / 180);
-  const dist = Math.max(L + 3.4, 1.9 / (2 * tf * vf * 0.82), L * 1.05 / (2 * tf * asp * hf * 0.78));
-  camera.position.set(Math.sin(0.5) * dist, 0.9 + dist * 0.09 + Math.sin(GS.orbit) * 0.12, Math.cos(0.5) * dist);
+  const baseDist = Math.max(L + 3.4, 1.9 / (2 * tf * vf * 0.82), L * 1.05 / (2 * tf * asp * hf * 0.78));
+  const dist = baseDist * mc.zoom;
+  const bob = mc.active ? 0 : Math.sin(GS.orbit) * 0.10;
+  const cy = Math.max(0.45, 0.55 + Math.sin(mc.pitch) * dist + bob);
+  const hdist = Math.cos(mc.pitch) * dist;
+  camera.position.set(Math.sin(mc.yaw) * hdist, cy, Math.cos(mc.yaw) * hdist);
   camera.fov = 38; camera.updateProjectionMatrix();
   camera.up.set(0, 1, 0); camera.lookAt(0, 0.55, 0);
   audioCar(null, false);
@@ -6453,7 +7113,7 @@ function updateHud(R, dt) {
       $('topc').innerHTML = `<b>${P.lap < 1 ? 'Volta de saída' : 'Volta ' + P.lap}</b>${fmtTime(tcur)}${dl}<span>Melhor ${fmtTime(P.best)}</span><span>Recorde ${fmtTime(SAVE.best[key] || Infinity)}</span>`;
     } else
     $('topc').innerHTML = `<b>${R.cfg.cup ? 'Etapa ' + (R.cfg.cup.round + 1) + ' · ' : ''}Volta ${clamp(P.lap, 1, R.laps)}/${R.laps}</b>${fmtTime(cur)}<span>Melhor ${fmtTime(P.best)}</span><span>Recorde ${fmtTime(SAVE.best[key] || Infinity)}</span>`;
-    if (!R.test) $('topc').insertAdjacentHTML('beforeend', `<span class="sec">${R.sectorName || ''}${R.wear ? ' · Pneus ' + Math.round((1 - P.tw) * 100) + '%' + (P.pitState === 'stop' ? ' · Troca de pneus ' + Math.max(0, P.pitT).toFixed(1).replace('.', ',') + ' s' : P.pitState ? ' · Nos boxes, 60 km/h' : P.pitReq ? ' · Box confirmado' : R.pitMandatory && !P.pitDone ? ' · Parada obrigatória pendente (B)' : ' · B chama o box') : ''}</span>`);
+    if (!R.test) $('topc').insertAdjacentHTML('beforeend', `<span class="sec">${R.sectorName || ''}${R.wear ? ' · Pneus ' + (P.compName || 'Médio') + ' ' + Math.round((1 - P.tw) * 100) + '%' + (P.pitState === 'stop' ? ' · Troca de pneus ' + Math.max(0, P.pitT).toFixed(1).replace('.', ',') + ' s' : P.pitState ? ' · Nos boxes, 60 km/h' : P.pitReq ? ' · Box confirmado' : R.pitMandatory && !P.pitDone ? ' · Parada obrigatória pendente (B)' : ' · B chama o box') : (P.compName ? ' · Pneus ' + P.compName : '')}</span>`);
     drawMini(R);
   }
   const K = R.k; $('kudos').classList.toggle('hidden', !K);
