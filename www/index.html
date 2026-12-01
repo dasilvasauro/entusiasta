@@ -148,9 +148,72 @@ body.has-strip #strip{ opacity:1; visibility:visible; }
 .srow{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:0 calc(env(safe-area-inset-right,0px) + 14px) 0 calc(env(safe-area-inset-left,0px) + 14px); scroll-behavior:smooth; }
 .srow::-webkit-scrollbar{ display:none; }
 #rowA{ height:44px; margin-bottom:6px; } #rowB{ height:calc(var(--stripH) - 62px); }
-.bt{ flex:none; width:44px; height:44px; background:#141416; border:1px solid #242428; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; transition:border-color .15s ease, background-color .15s ease; }
+.bt{ flex:none; width:44px; height:44px; position:relative; background:#141416; border:1px solid #242428; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; transition:border-color .15s ease, background-color .15s ease; }
 .bt img{ width:30px; height:30px; opacity:.8; } .bt.sel{ background:#26262a; border-color:#555; } .bt.sel img{ opacity:1; }
 .bt.focus, .bt:hover{ border-color:var(--red); }
+.flag-svg{ display:inline-block; width:18px; height:12px; border-radius:2px; vertical-align:-1.5px; box-shadow:0 0 0 1px rgba(255,255,255,.18); flex:none; }
+.bt .bt-flag{ position:absolute; right:2px; bottom:2px; width:14px; height:9.5px; pointer-events:none; box-shadow:0 1px 2px rgba(0,0,0,.75); }
+.bt .bt-promo{ position:absolute; left:1px; top:1px; background:#d49b1a; color:#111; font-family:var(--cond); font-weight:700; font-size:8.5px; line-height:1; padding:1px 3px; border-radius:2px; letter-spacing:.02em; }
+.promo-badge{ display:inline-block; background:#d49b1a; color:#111; font-family:var(--cond); font-weight:700; font-size:10px; padding:1px 5px; border-radius:2px; margin-left:5px; vertical-align:1px; }
+.prem-badge{ display:inline-block; background:linear-gradient(135deg,#f5cf58,#b98314); color:#12100a; font-family:var(--cond); font-weight:700; font-size:10px; letter-spacing:.05em; padding:1px 6px; border-radius:2px; margin-left:5px; vertical-align:1px; box-shadow:0 0 8px rgba(245,207,88,.35); }
+.btn.prem{ border-left:3px solid #e5b93c; background:linear-gradient(90deg, rgba(229,185,60,.12), rgba(20,20,24,.95) 60%); }
+.btn.prem:hover, .btn.prem.focus{ border-color:#f5cf58; }
+
+/* ---------- Modo Carreira GT4: Splash Loading + Mapa Interativo + Coach ---------- */
+#careerSplash{ position:fixed; inset:0; z-index:9; background:radial-gradient(circle at 50% 42%, #241013 0%, #09090b 70%); display:flex; align-items:center; justify-content:center; opacity:0; visibility:hidden; pointer-events:none; transition:opacity .45s ease, visibility .45s ease; }
+#careerSplash.show{ opacity:1; visibility:visible; pointer-events:auto; }
+#careerSplash .cs-box{ width:min(520px, 88vw); text-align:center; display:flex; flex-direction:column; align-items:center; gap:12px; padding:26px 24px; border-top:2px solid var(--red); border-bottom:1px solid #2b2b30; background:rgba(12,12,15,.72); }
+#careerSplash .cs-tag{ font-family:var(--cond); font-weight:700; font-size:12px; letter-spacing:.26em; color:var(--red); text-transform:uppercase; }
+#careerSplash .cs-title{ font-family:var(--cond); font-weight:700; font-style:italic; font-size:clamp(30px, 5vw, 46px); line-height:1; letter-spacing:.02em; }
+#careerSplash .cs-cal{ font-size:13px; color:#d8d8dc; letter-spacing:.04em; }
+#careerSplash .cs-bar{ width:100%; max-width:340px; height:5px; background:#1e1e22; border-radius:3px; overflow:hidden; margin:4px 0; }
+#careerSplash .cs-bar i{ display:block; height:100%; width:0%; background:linear-gradient(90deg, var(--red), #f0c040); transition:width .85s cubic-bezier(.22,.9,.28,1); }
+#careerSplash .cs-tip{ font-size:12.5px; color:#b8b8be; font-style:italic; max-width:44ch; line-height:1.45; }
+
+#sCareer{ justify-content:center !important; align-items:stretch !important; padding:8px calc(env(safe-area-inset-right,0px) + 12px) 8px calc(env(safe-area-inset-left,0px) + 12px) !important; }
+#sCareer .panel.map-panel{ width:min(1120px, 98vw); max-width:none; height:100%; max-height:100%; transform:none; border-top:2px solid var(--red); background:radial-gradient(ellipse at 50% 44%, rgba(28,32,42,.92) 0%, rgba(11,12,15,.95) 75%); padding:10px 14px; display:flex; flex-direction:column; gap:8px; overflow:hidden; }
+.map-top{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-bottom:6px; border-bottom:1px solid #23242a; }
+.map-cal{ display:flex; align-items:center; gap:8px; background:#15161a; border:1px solid #2b2d35; border-left:3px solid #e0b830; padding:5px 10px; border-radius:3px; }
+.map-cal b{ font-family:var(--cond); font-size:15px; letter-spacing:.03em; color:#f4f4f2; }
+.map-cal span{ font-size:11.5px; color:#b8b8c0; }
+.map-stats{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:12px; color:#cfd0d6; }
+.map-stats .ms-xp{ width:84px; height:5px; background:#23242a; border-radius:3px; overflow:hidden; display:inline-block; vertical-align:middle; margin-left:4px; }
+.map-stats .ms-xp i{ display:block; height:100%; background:var(--red); }
+.map-stage{ position:relative; flex:1 1 auto; min-height:220px; border:1px solid #22242c; border-radius:6px; background:radial-gradient(circle at 50% 50%, #171c26 0%, #0e1015 100%); overflow:hidden; }
+.map-bg-svg{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:.75; }
+.map-nodes{ position:relative; z-index:2; width:100%; height:100%; display:grid; grid-template-columns:repeat(3, 1fr); grid-template-rows:repeat(3, 1fr); gap:8px; padding:10px; align-items:center; justify-items:center; }
+.mnode{ width:100%; max-width:290px; height:100%; max-height:92px; background:rgba(16,17,21,.9); border:1px solid #2f313b; border-left:3px solid #666; border-radius:5px; padding:7px 10px; text-align:left; cursor:pointer; display:flex; flex-direction:column; justify-content:center; gap:2px; color:var(--tx); transition:transform .14s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease; position:relative; overflow:hidden; }
+.mnode:hover, .mnode.focus{ transform:translateY(-2px); border-color:var(--red); background:rgba(28,28,35,.96); box-shadow:0 6px 18px rgba(0,0,0,.45); }
+.mnode.hub{ border-left-color:var(--red); background:linear-gradient(135deg, rgba(180,22,30,.24), rgba(16,17,21,.95) 65%); }
+.mnode.cont-am{ border-left-color:#2b8a4e; } .mnode.cont-eu{ border-left-color:#3a74d4; } .mnode.cont-as{ border-left-color:#d82a38; }
+.mnode.seas{ border-left-color:#e0b830; background:linear-gradient(135deg, rgba(224,184,48,.16), rgba(16,17,21,.95) 65%); }
+.mnode .mn-top{ display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.mnode .mn-t{ font-family:var(--cond); font-weight:700; font-size:15px; letter-spacing:.02em; display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mnode .mn-t img{ width:18px; height:18px; opacity:.9; }
+.mnode .mn-s{ font-size:11px; color:#b2b4bc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mnode .mn-flags{ display:flex; gap:3px; align-items:center; margin-top:2px; }
+.mnode .mn-badge{ font-family:var(--cond); font-weight:700; font-size:10px; padding:1px 5px; border-radius:2px; background:#252730; color:#ddd; white-space:nowrap; }
+.mnode .mn-badge.gold{ background:#d49b1a; color:#111; }
+.mnode .mn-badge.red{ background:var(--red); color:#fff; }
+.map-coach{ display:flex; align-items:center; gap:10px; background:rgba(15,16,20,.92); border:1px solid #2b2c34; border-left:3px solid #f0c040; border-radius:4px; padding:7px 11px; }
+.coach-ava{ width:42px; height:42px; flex:none; border-radius:50%; border:2px solid #f0c040; background:#1c1d24; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+.coach-body{ flex:1 1 auto; min-width:0; }
+.coach-name{ font-family:var(--cond); font-weight:700; font-size:12px; letter-spacing:.08em; color:#f0c040; text-transform:uppercase; display:flex; align-items:center; gap:8px; }
+.coach-name span{ font-family:var(--sans); font-weight:400; letter-spacing:0; text-transform:none; color:#9a9ca6; font-size:11px; }
+.coach-txt{ font-size:12.5px; color:#e6e6ea; line-height:1.35; margin-top:2px; }
+.coach-btn{ flex:none; width:auto !important; padding:6px 10px !important; font-size:11.5px !important; }
+.cont-hero{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; background:#16171d; border:1px solid #2a2c35; border-radius:4px; margin-bottom:4px; }
+.cont-flags{ display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+@media (max-width:740px), (max-height:520px){
+  #sCareer .panel.map-panel{ padding:6px 8px; gap:5px; }
+  .map-nodes{ gap:5px; padding:6px; }
+  .mnode{ padding:5px 7px; max-height:74px; }
+  .mnode .mn-t{ font-size:13px; }
+  .mnode .mn-s{ font-size:10px; }
+  .map-coach{ padding:5px 8px; gap:7px; }
+  .coach-ava{ width:32px; height:32px; }
+  .coach-txt{ font-size:11px; }
+}
 .mc{ flex:none; width:176px; height:100%; background:#141416; border:1px solid #242428; border-left:3px solid #3a3a3e; padding:7px 9px; text-align:left; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; transition:border-color .15s ease, background-color .15s ease; }
 .mc b{ font-family:var(--cond); font-weight:600; font-size:15px; line-height:1.1; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .mc .s{ font-size:11px; color:var(--mut); display:flex; justify-content:space-between; gap:6px; }
@@ -496,16 +559,44 @@ body.touch #gearRow{ justify-content:center; } body.touch #spd{ font-size:32px; 
 </div></div>
 
 
-<div class="scr" id="sCareer"><div class="panel">
-  <h2>Carreira</h2>
-  <div class="specs" id="crStats"></div>
-  <div class="bar" id="crXp"><i></i></div>
-  <p class="desc" id="crNote"></p>
-  <div class="list">
-    <button class="btn primary nav" data-act="toEvents">Eventos</button>
-    <button class="btn nav" data-act="toGarage">Garagem</button>
-    <button class="btn nav" data-act="toDealer">Concessionária</button>
-    <button class="btn nav" data-act="toTitle">Voltar</button>
+<div id="careerSplash" aria-hidden="true">
+  <div class="cs-box">
+    <div class="cs-tag">Modo Carreira · Gran Turismo Mundial</div>
+    <div class="cs-title">Entusiasta World</div>
+    <div class="cs-cal" id="csCal">Ano 1 · Verão · Semana 1 · Dia 1</div>
+    <div class="cs-bar"><i id="csBar"></i></div>
+    <div class="cs-tip" id="csTip">Beto Tavares: "Bem-vindo ao paddock. Vamos construir sua história nas pistas!"</div>
+  </div>
+</div>
+
+<div class="scr" id="sCareer"><div class="panel map-panel">
+  <div class="map-top">
+    <div class="map-cal" id="crCalBox"><b id="crCalMain">Ano 1 · Verão · Dia 1</b><span id="crCalSub">Semana 1</span></div>
+    <div class="map-stats" id="crStats"></div>
+  </div>
+  <div class="map-stage">
+    <svg class="map-bg-svg" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <pattern id="mapGrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/></pattern>
+      </defs>
+      <rect width="1000" height="500" fill="url(#mapGrid)"/>
+      <!-- Estradas estilizadas conectando o Mapa Mundial GT4 -->
+      <path d="M 170 250 Q 330 250 500 250 Q 670 250 830 250" fill="none" stroke="#c8141f" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="10 6"/>
+      <path d="M 500 85 L 500 415" fill="none" stroke="#c8141f" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="10 6"/>
+      <path d="M 170 95 Q 320 140 500 250 Q 680 140 830 95" fill="none" stroke="#5b7bb8" stroke-opacity="0.28" stroke-width="2"/>
+      <path d="M 170 405 Q 320 360 500 250 Q 680 360 830 405" fill="none" stroke="#d49b1a" stroke-opacity="0.28" stroke-width="2"/>
+      <ellipse cx="500" cy="250" rx="370" ry="185" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2"/>
+      <circle cx="500" cy="250" r="68" fill="none" stroke="#c8141f" stroke-opacity="0.22" stroke-width="2"/>
+    </svg>
+    <div class="map-nodes" id="crMapNodes"></div>
+  </div>
+  <div class="map-coach" id="crCoach">
+    <div class="coach-ava" id="crCoachAva"></div>
+    <div class="coach-body">
+      <div class="coach-name">Beto Tavares <span id="crCoachRole">Chefe de Equipe &amp; Coach</span></div>
+      <div class="coach-txt" id="crCoachTxt"></div>
+    </div>
+    <button class="btn nav coach-btn" data-act="coachNext">Próxima dica</button>
   </div>
 </div></div>
 
@@ -1945,6 +2036,49 @@ function colorName(spec, hex) { const c = colorsOf(spec).find(c => c.hex === hex
 
 const BRAND_ORDER_ALL = Object.keys(BRANDS).filter(b => b !== 'stock').sort((a, b) => BRANDS[a].name.localeCompare(BRANDS[b].name, 'pt'));
 
+// ---------- Nacionalidades, continentes e bandeiras SVG vetoriais ----------
+const COUNTRY_CONT = {
+  'Brasil': 'america', 'Estados Unidos': 'america', 'Argentina': 'america',
+  'Alemanha': 'europa', 'Itália': 'europa', 'França': 'europa', 'Reino Unido': 'europa',
+  'Espanha': 'europa', 'Polônia': 'europa', 'República Tcheca': 'europa', 'Suécia': 'europa', 'Suíça': 'europa',
+  'Japão': 'asia', 'China': 'asia', 'Coreia do Sul': 'asia', 'Índia': 'asia'
+};
+const CONTINENTS = {
+  america: { id: 'america', name: 'América', short: 'Américas', countries: ['Brasil', 'Estados Unidos', 'Argentina'], color: '#2b8a4e',
+    tuner: 'Preparação Interlagos', tunerDesc: 'Torque bruto, superchargers e diferenciais preparados para circuitos velozes.' },
+  europa: { id: 'europa', name: 'Europa', short: 'Europa', countries: ['Itália', 'Alemanha', 'França', 'Reino Unido', 'Espanha', 'Suécia', 'Suíça', 'Polônia', 'República Tcheca'], color: '#3a74d4',
+    tuner: 'Atelier Europa', tunerDesc: 'Aerodinâmica de carbono, freios carbono-cerâmica e coilovers de pista.' },
+  asia: { id: 'asia', name: 'Ásia', short: 'Ásia', countries: ['Japão', 'Coreia do Sul', 'China', 'Índia'], color: '#d82a38',
+    tuner: 'JDM Lab & Drift Works', tunerDesc: 'Turbos de titânio, eletrônica de telemetria e escapes full-flow.' }
+};
+const CONT_ORDER = ['america', 'europa', 'asia'];
+function brandContinent(b) {
+  const obj = typeof b === 'string' ? BRANDS[b] : b;
+  return obj ? (COUNTRY_CONT[obj.country] || 'america') : 'america';
+}
+const FLAG_BODY = {
+  'Brasil': '<rect width="24" height="16" fill="#009c3b"/><polygon points="12,2 21,8 12,14 3,8" fill="#ffdf00"/><circle cx="12" cy="8" r="3.4" fill="#002776"/><path d="M8.8,7.3 Q12,6.4 15.2,8.4" fill="none" stroke="#fff" stroke-width="0.7"/>',
+  'Estados Unidos': '<rect width="24" height="16" fill="#b22234"/><rect y="2" width="24" height="2" fill="#fff"/><rect y="6" width="24" height="2" fill="#fff"/><rect y="10" width="24" height="2" fill="#fff"/><rect y="14" width="24" height="2" fill="#fff"/><rect width="10.5" height="9" fill="#3c3b6e"/><circle cx="3" cy="2.5" r="0.8" fill="#fff"/><circle cx="7.5" cy="2.5" r="0.8" fill="#fff"/><circle cx="5.2" cy="4.5" r="0.8" fill="#fff"/><circle cx="3" cy="6.5" r="0.8" fill="#fff"/><circle cx="7.5" cy="6.5" r="0.8" fill="#fff"/>',
+  'Argentina': '<rect width="24" height="5.3" fill="#74acdf"/><rect y="5.3" width="24" height="5.4" fill="#fff"/><rect y="10.7" width="24" height="5.3" fill="#74acdf"/><circle cx="12" cy="8" r="1.9" fill="#f6b40e"/>',
+  'Alemanha': '<rect width="24" height="5.3" fill="#151515"/><rect y="5.3" width="24" height="5.4" fill="#dd0000"/><rect y="10.7" width="24" height="5.3" fill="#ffce00"/>',
+  'Itália': '<rect width="8" height="16" fill="#009246"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#ce2b37"/>',
+  'França': '<rect width="8" height="16" fill="#002395"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#ed2939"/>',
+  'Reino Unido': '<rect width="24" height="16" fill="#012169"/><path d="M0,0 L24,16 M24,0 L0,16" stroke="#fff" stroke-width="3"/><path d="M0,0 L24,16 M24,0 L0,16" stroke="#c8102e" stroke-width="1.4"/><path d="M12,0 V16 M0,8 H24" stroke="#fff" stroke-width="4.4"/><path d="M12,0 V16 M0,8 H24" stroke="#c8102e" stroke-width="2.4"/>',
+  'Espanha': '<rect width="24" height="16" fill="#aa151b"/><rect y="4" width="24" height="8" fill="#f1bf00"/><rect x="5" y="6" width="3" height="4" rx="0.6" fill="#aa151b"/>',
+  'Polônia': '<rect width="24" height="8" fill="#fff"/><rect y="8" width="24" height="8" fill="#dc143c"/>',
+  'República Tcheca': '<rect width="24" height="8" fill="#fff"/><rect y="8" width="24" height="8" fill="#d7141a"/><polygon points="0,0 11,8 0,16" fill="#11457e"/>',
+  'Suécia': '<rect width="24" height="16" fill="#006aa7"/><rect x="7" width="3.2" height="16" fill="#fecc00"/><rect y="6.4" width="24" height="3.2" fill="#fecc00"/>',
+  'Suíça': '<rect width="24" height="16" fill="#d52b1e"/><rect x="10.2" y="3.2" width="3.6" height="9.6" fill="#fff"/><rect x="7.2" y="6.2" width="9.6" height="3.6" fill="#fff"/>',
+  'Japão': '<rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="4.5" fill="#bc002d"/>',
+  'China': '<rect width="24" height="16" fill="#de2910"/><polygon points="5,3 5.8,5.4 8.2,5.4 6.2,6.8 7,9.2 5,7.8 3,9.2 3.8,6.8 1.8,5.4 4.2,5.4" fill="#ffde00"/><circle cx="9.8" cy="3.5" r="0.8" fill="#ffde00"/><circle cx="11.2" cy="5.5" r="0.8" fill="#ffde00"/><circle cx="11.2" cy="7.8" r="0.8" fill="#ffde00"/><circle cx="9.8" cy="9.6" r="0.8" fill="#ffde00"/>',
+  'Coreia do Sul': '<rect width="24" height="16" fill="#fff"/><path d="M12,4 A4,4 0 0,1 12,12 A2,2 0 0,1 12,8 A2,2 0 0,0 12,4 Z" fill="#cd2e3a"/><path d="M12,12 A4,4 0 0,1 12,4 A2,2 0 0,1 12,8 A2,2 0 0,0 12,12 Z" fill="#0047a0"/><path d="M4,4 L6.5,2.5 M4.7,5.2 L7.2,3.7 M17.5,2.5 L20,4 M16.8,3.7 L19.3,5.2 M4,12 L6.5,13.5 M17.5,13.5 L20,12" stroke="#111" stroke-width="1"/>',
+  'Índia': '<rect width="24" height="5.3" fill="#ff9933"/><rect y="5.3" width="24" height="5.4" fill="#fff"/><rect y="10.7" width="24" height="5.3" fill="#138808"/><circle cx="12" cy="8" r="1.9" fill="none" stroke="#000080" stroke-width="0.8"/>'
+};
+function flagSvg(country, cls) {
+  const b = FLAG_BODY[country] || '<rect width="24" height="16" fill="#444"/>';
+  return `<svg class="flag-svg${cls ? ' ' + cls : ''}" viewBox="0 0 24 16" aria-label="${country || ''}"><title>${country || ''}</title>${b}</svg>`;
+}
+
 // ---------- modelos de assinatura: carrocerias próprias inspiradas em clássicos ----------
 const SIGNATURE = [
   ['hanseat', 0, { model: 'Besouro 1300', year: 1968, cls: 'E', body: 'besouro', drive: 'FR', power: 34, mass: 820, cd: 0.42, grip: 0.96, wb: 2.4, wf: 0.4, cgh: 0.55, redline: 4800, gears: 5, cyl: 4, launch: 3.6, yawDamp: 1.0, look: { round: true, chrome: true },
@@ -2152,11 +2286,11 @@ function buildEnv() {
     for (let k = 0; k <= seg; k++) {
       const a = k / seg * Math.PI * 2, n = fbm(Math.cos(a) * 3 + seed, Math.sin(a) * 3 + seed);
       const h = hmin + (hmax - hmin) * n * n * 1.6;
-      pos.push(Math.cos(a) * R, -60, Math.sin(a) * R, Math.cos(a) * R, h, Math.sin(a) * R);
+      pos.push(Math.cos(a) * R, -160, Math.sin(a) * R, Math.cos(a) * R, h, Math.sin(a) * R);
       if (k < seg) { const q = k * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x8899aa, fog: false, side: THREE.DoubleSide })); scene.add(m); return m;
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x8899aa, fog: false, side: THREE.DoubleSide, depthWrite: false })); scene.add(m); return m;
   };
   E.mtnFar = mtn(1900, 60, 300, 4.2); E.mtnNear = mtn(1650, 30, 200, 9.7);
   E.mtnFar.renderOrder = -9; E.mtnNear.renderOrder = -8;
@@ -2229,6 +2363,11 @@ function buildEnv() {
   };
   E.update = function (dt, cam) {
     sky.position.copy(cam.position);
+    // mantém os anéis de montanhas e nuvens no horizonte ao redor da câmera para nunca cortarem pistas grandes (ex.: Mantiqueira)
+    const hy = cam.position.y * 0.25;
+    E.mtnFar.position.set(cam.position.x, hy, cam.position.z);
+    E.mtnNear.position.set(cam.position.x, hy, cam.position.z);
+    E.clouds.position.set(cam.position.x, hy * 0.5, cam.position.z);
     E.sun.position.copy(cam.position).addScaledVector(E.sunDir, 100); E.sun.target.position.copy(cam.position);
     E.disc.position.copy(cam.position).addScaledVector(E.sunDir, 2600); E.disc.scale.setScalar(E.discS * 1.7); E.disc.lookAt(cam.position);
     E.clouds.rotation.y += dt * 0.002;
@@ -3663,7 +3802,9 @@ function makeCarVisual(spec, color, target, opts) {
   const B = Object.assign({}, BODY[spec.body], spec.look || {}), hl = B.L / 2;
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const paint = paintMat(color), dark = toon(0x1a1a1c), glass = ps1(new THREE.MeshPhongMaterial({ color: 0x1b2430, specular: 0x9aa4b0, shininess: 90 }));
-  const chrome = ps1(new THREE.MeshPhongMaterial({ color: 0xb8bcc2, specular: 0xffffff, shininess: 100 })), black = toon(0x202022), seam = basic(0x0c0c0c);
+  const chrome = ps1(new THREE.MeshPhongMaterial({ color: 0xb8bcc2, specular: 0xffffff, shininess: 100 })), black = toon(0x202022);
+  const seamCol = new THREE.Color(color).multiplyScalar(0.58);
+  const seam = toon(seamCol.getHex());
   const DN = spec.design || { head: 'rect', tail: 'rect', grille: 'slot', round: 0.3, roof: 'flat' }, RD = B.prof ? 0.3 : DN.round;
   if (!B.prof && DN.prop) { B.H += DN.prop[0]; B.nose += DN.prop[1]; B.ws += DN.prop[2]; B.rf += DN.prop[2] * 0.6; B.rr += DN.prop[3]; B.rw += DN.prop[3] * 0.8; B.tail += DN.prop[1] * 0.6; }
   const lower = B.prof || roundedProfile(B, RD);
@@ -3713,27 +3854,61 @@ function makeCarVisual(spec, color, target, opts) {
   }
   const gwHalf = B.W * 0.42 + 0.005;
   const bz = lerp(B.rf, B.rr, 0.48), btop = B.H - 0.02, bbot = B.belt;
+  // largura real da carroceria na altura y e posição z (acompanha exatamente taperGeo sem flutuar)
+  const sideX = (y, z) => (B.W / 2) * (1 - RD * 0.16 * Math.pow(smoothstep(hl * 0.42, hl + 0.05, Math.abs(z)), 1.4)) * (1 - RD * 0.05 * smoothstep(B.belt - 0.25, B.belt + 0.05, y));
+  // faixa lateral segmentada colada à curvatura real da carroceria
+  const addSideStrip = (sx, y, z0, z1, h, mat, off, segs) => {
+    const n = segs || 6, o = off || 0.004;
+    for (let k = 0; k < n; k++) {
+      const za = lerp(z0, z1, k / n), zb = lerp(z0, z1, (k + 1) / n), zm = (za + zb) / 2;
+      const xa = sx * (sideX(y, za) + o), xb = sx * (sideX(y, zb) + o);
+      const len = Math.hypot(zb - za, xb - xa);
+      const m = add(0.008, h, len + 0.004, mat, (xa + xb) / 2, y, zm);
+      m.rotation.y = Math.atan2(xb - xa, zb - za);
+    }
+  };
   for (const sx of [1, -1]) {
-    if (!open) add(0.02, btop - bbot, 0.1, paint, sx * gwHalf, (btop + bbot) / 2, bz); // coluna B
-    // frisos de porta
-    const side = sx * (B.W / 2 + 0.051);
-    const doorF = B.ws - 0.05, doorM = bz, doorR = lerp(bz, B.rw, 0.8);
-    for (const z of spec.body === 'coupe' || open ? [doorF, doorR] : [doorF, doorM, doorR]) add(0.01, B.belt - B.clr - 0.1, 0.012, seam, side, (B.belt + B.clr) / 2 + 0.02, z);
-    add(0.01, 0.012, (doorF - doorR), seam, side, B.clr + 0.12, (doorF + doorR) / 2); // linha da soleira
-    add(0.012, 0.012, B.L * 0.86, seam, side, B.belt - 0.12, 0.02); // vinco lateral
-    for (const z of spec.body === 'coupe' || open ? [doorF - 0.25] : [doorF - 0.25, doorM - 0.25]) add(0.02, 0.025, 0.12, chrome, side + 0.005, B.belt - 0.17, z); // maçanetas
-    // retrovisor
-    const mir = add(0.14, 0.09, 0.12, paint, sx * (B.W / 2 + 0.07), B.belt + 0.08, B.ws - 0.12, true);
-    add(0.005, 0.07, 0.1, glass, sx * (B.W / 2 + 0.002), B.belt + 0.08, B.ws - 0.12);
-    // caixas de roda (escurecidas)
-    for (const z of [spec.wb / 2 + 0.03, -spec.wb / 2 + 0.03]) add(0.01, 0.06, B.wr * 2.3, black, sx * (B.W / 2 + 0.052), B.wr * 2 + 0.03, z);
+    if (!open) {
+      const bmidY = (btop + bbot) / 2, uB = clamp((bmidY - B.belt) / Math.max(0.2, B.H - B.belt), 0, 1);
+      const bX = sx * (B.W * 0.42) * (1 - (0.05 + RD * 0.1) * uB) * (1 - RD * 0.16 * Math.pow(smoothstep(hl * 0.42, hl + 0.05, Math.abs(bz)), 1.4));
+      const bp = add(0.02, btop - bbot, 0.1, paint, bX, bmidY, bz);
+      bp.rotation.z = sx * (0.04 + RD * 0.08);
+    }
+    // frisos e divisórias de porta colados na lataria (cor escurecida da pintura, não linhas pretas soltas)
+    const doorF = B.ws - 0.05, doorM = bz, doorR = lerp(bz, B.rw, 0.78);
+    const yBot = B.clr + 0.11, yTop = B.belt - 0.06, yMid = (yBot + yTop) / 2, seamH = Math.max(0.16, yTop - yBot);
+    for (const z of spec.body === 'coupe' || open ? [doorF, doorR] : [doorF, doorM, doorR]) {
+      const xBot = sideX(yBot, z), xTop = sideX(yTop, z);
+      const m = add(0.008, seamH, 0.011, seam, sx * ((xBot + xTop) / 2 + 0.003), yMid, z);
+      m.rotation.z = sx * Math.atan2(xBot - xTop, seamH);
+    }
+    addSideStrip(sx, B.clr + 0.11, doorR, doorF, 0.011, seam, 0.003, 5); // linha da soleira
+    addSideStrip(sx, B.belt - 0.11, Math.max(-hl * 0.72, doorR - 0.25), Math.min(hl * 0.72, doorF + 0.25), 0.011, seam, 0.003, 7); // vinco lateral
+    for (const z of spec.body === 'coupe' || open ? [doorF - 0.25] : [doorF - 0.25, doorM - 0.25]) {
+      const hyM = B.belt - 0.16;
+      add(0.018, 0.022, 0.11, chrome, sx * (sideX(hyM, z) + 0.007), hyM, z); // maçanetas coladas na porta
+    }
+    // retrovisor conectado à porta
+    const mirX = sideX(B.belt, B.ws - 0.12);
+    const mir = add(0.13, 0.085, 0.11, paint, sx * (mirX + 0.055), B.belt + 0.075, B.ws - 0.12, true);
+    add(0.005, 0.065, 0.095, glass, sx * (mirX + 0.004), B.belt + 0.075, B.ws - 0.12);
+    // arco sutil sobre as caixas de roda, colado à carroceria
+    const archY = Math.min(B.belt - 0.14, B.wr * 2 + 0.01);
+    for (const z of [spec.wb / 2 + 0.03, -spec.wb / 2 + 0.03]) addSideStrip(sx, archY, z - B.wr * 0.85, z + B.wr * 0.85, 0.026, seam, 0.003, 3);
   }
-  // capô: linhas de junção
-  const hoodY = (B.nose + B.belt) / 2 + 0.035, hoodZ = (B.ws + hl) / 2 - 0.05, hoodL = hl - B.ws - 0.12;
-  add(0.012, 0.01, hoodL, seam, B.W * 0.36, hoodY, hoodZ); add(0.012, 0.01, hoodL, seam, -B.W * 0.36, hoodY, hoodZ);
-  add(B.W * 0.72, 0.01, 0.012, seam, 0, B.belt + 0.005, B.ws - 0.04);
+  // capô: linhas de junção acompanhando exatamente a inclinação do capô
+  const hoodZ0 = B.ws + 0.05, hoodZ1 = hl - 0.18;
+  const hoodY0 = B.belt - 0.005, hoodY1 = B.nose + 0.01;
+  const hoodY = (hoodY0 + hoodY1) / 2, hoodZ = (hoodZ0 + hoodZ1) / 2, hoodL = Math.max(0.2, Math.hypot(hoodZ1 - hoodZ0, hoodY0 - hoodY1));
+  const hoodTilt = Math.atan2(hoodY0 - hoodY1, hoodZ1 - hoodZ0);
+  const hoodHalfW = sideX(hoodY, Math.max(Math.abs(hoodZ0), Math.abs(hoodZ1))) * 0.72;
+  for (const sx of [1, -1]) {
+    const hs = add(0.01, 0.008, hoodL, seam, sx * hoodHalfW, hoodY + 0.012, hoodZ);
+    hs.rotation.x = hoodTilt;
+  }
+  add(hoodHalfW * 2, 0.008, 0.011, seam, 0, B.belt + 0.006, B.ws - 0.02);
   // porta-malas
-  if (spec.body === 'sedan') { add(B.W * 0.7, 0.01, 0.012, seam, 0, B.tail + 0.01, B.rw - 0.03); }
+  if (spec.body === 'sedan') { add(sideX(B.tail, B.rw - 0.03) * 1.4, 0.008, 0.011, seam, 0, B.tail + 0.008, B.rw - 0.03); }
   // frente e traseira montadas pelo DNA de design do modelo
   const headM = basic(0xf2efe6), tailM = basic(0x5a0b0b), revM = basic(0xd8d8d8), amber = basic(0xd88a2a);
   const BEV = 0.04 + RD * 0.07;
@@ -3786,9 +3961,9 @@ function makeCarVisual(spec, color, target, opts) {
     const sideY = (B.belt + B.clr) / 2, sideH = B.belt - B.clr;
     if (lv.pat === 'faixa') { add(0.55, 0.012, hoodL, acc, 0, hoodY + 0.014, hoodZ); add(0.55, 0.012, B.rf - B.rr, acc, 0, B.H + 0.05, (B.rf + B.rr) / 2); }
     for (const sx of [1, -1]) {
-      const x = sx * (B.W / 2 + 0.056);
-      if (lv.pat === 'lateral') { add(0.01, sideH * 0.28, B.L * 0.9, acc, x, B.clr + sideH * 0.3, 0); add(0.012, 0.04, B.L * 0.9, acc2, x, B.clr + sideH * 0.48, 0); }
-      if (lv.pat === 'bipartida') add(0.01, sideH * 0.48, B.L * 0.94, acc, x, B.clr + sideH * 0.25, 0);
+      const x = sx * (sideX(sideY, 0) + 0.008);
+      if (lv.pat === 'lateral') { add(0.01, sideH * 0.28, B.L * 0.76, acc, x, B.clr + sideH * 0.3, 0); add(0.012, 0.04, B.L * 0.76, acc2, x, B.clr + sideH * 0.48, 0); }
+      if (lv.pat === 'bipartida') add(0.01, sideH * 0.48, B.L * 0.78, acc, x, B.clr + sideH * 0.25, 0);
       if (lv.pat === 'diagonal') for (let k = 0; k < 3; k++) { const m = add(0.01, sideH * 1.4, 0.16, k === 1 ? acc2 : acc, x, sideY, -0.6 + k * 0.24); m.rotation.x = 0.55; }
       if (lv.pat === 'chevron' && sx === 1) for (const s2 of [1, -1]) { const m = add(0.4, 0.012, 1.1, acc, s2 * 0.32, hoodY + 0.016, hoodZ + 0.05); m.rotation.y = s2 * 0.5; }
     }
@@ -3796,15 +3971,15 @@ function makeCarVisual(spec, color, target, opts) {
     const spTex = canvasTex(128, 24, (c) => { c.clearRect(0, 0, 128, 24); c.fillStyle = '#f2f2ee'; c.font = 'bold 15px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(lv.sponsor.toUpperCase(), 64, 13); }, { mip: true });
     const numM = basic(0xffffff, { map: numTex, transparent: true, alphaTest: 0.4 }), spM = basic(0xffffff, { map: spTex, transparent: true, alphaTest: 0.4 });
     for (const sx of [1, -1]) {
-      const n = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), numM); n.position.set(sx * (B.W / 2 + 0.062), sideY + 0.05, 0.05); n.rotation.y = sx * Math.PI / 2; body.add(n);
-      const sp = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.24), spM); sp.position.set(sx * (B.W / 2 + 0.062), sideY + 0.05, -1.25); sp.rotation.y = sx * Math.PI / 2; body.add(sp);
+      const n = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5), numM); n.position.set(sx * (sideX(sideY + 0.05, 0.05) + 0.014), sideY + 0.05, 0.05); n.rotation.y = sx * Math.PI / 2; body.add(n);
+      const sp = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.22), spM); sp.position.set(sx * (sideX(sideY + 0.05, -1.15) + 0.014), sideY + 0.05, -1.15); sp.rotation.y = sx * Math.PI / 2; body.add(sp);
     }
     const rn = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.55), numM); rn.rotation.x = -Math.PI / 2; rn.position.set(0, B.H + 0.06, (B.rf + B.rr) / 2); body.add(rn);
     const hs = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.22), spM); hs.rotation.x = -Math.PI / 2 + 0.12; hs.position.set(0, hoodY + 0.03, hoodZ + 0.25); body.add(hs);
   }
   if (spec.body === 'hatch' && !B.roofSpoiler) add(0.02, 0.35, 0.02, black, 0.4, B.H + 0.18, B.rr + 0.1);
   if (spec.body === 'sport') {
-    for (const sx of [1, -1]) add(0.04, 0.24, 0.75, black, sx * (B.W / 2 + 0.045), B.clr + 0.3, -0.6);
+    for (const sx of [1, -1]) add(0.03, 0.22, 0.72, black, sx * (sideX(B.clr + 0.3, -0.6) + 0.002), B.clr + 0.3, -0.6);
     for (let k = 0; k < 5; k++) add(B.W * 0.5, 0.015, 0.06, black, 0, (B.belt + B.tail) / 2 + 0.035, -hl + 0.35 + k * 0.17);
     for (let k = -2; k <= 2; k++) add(0.03, 0.12, 0.3, black, k * 0.3, B.clr + 0.02, -hl + 0.08);
   }
@@ -4142,24 +4317,62 @@ function buildRear(spec, B, D, poly, K) {
   const { body, add, chrome, black, tailM, revM, amber, hl } = K; faceX.bev = K.bev || 0;
   const ty = B.tail - 0.14 - D.round * 0.02, tx = faceX(poly, ty, false), tilt = Math.atan2(faceX(poly, ty + 0.05, false) - faceX(poly, ty - 0.05, false), 0.1);
   const tz = (isFinite(tx) ? tx : -hl) - 0.012, glows = [], gpos = [], tw = 1 - D.round * 0.15;
-  const lamp = (x, build) => { const g = new THREE.Group(); g.position.set(x, ty, tz); g.rotation.x = -tilt * 0.8; body.add(g); build(g); return g; };
+  const lamp = (x, build) => { const g = new THREE.Group(); g.position.set(x, ty, tz); g.rotation.x = tilt * 0.8; body.add(g); build(g); return g; };
   const M = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); return m; };
   const st = D.tail, hx = B.W / 2 * tw - 0.3;
+  const isPillarTail = st === 'tall' && (spec.body === 'hatch' || spec.body === 'crossover');
+  const ghPoly = isPillarTail ? (B.gh || roofProfile(B, D.roof, B.prof ? 0.3 : D.round)) : null;
   for (const sx of [1, -1]) {
-    if (st === 'round2') { lamp(sx * (hx - 0.02), g => { for (const dx of [-0.12, 0.12]) { g.add(M(cyl(0.1, 0.03), black, dx, 0, 0.01)); g.add(M(cyl(0.08, 0.04), tailM, dx, 0, -0.005)); } }); gpos.push([sx * (hx - 0.02), ty]); }
-    else if (st === 'round1') { lamp(sx * hx, g => { g.add(M(cyl(0.135, 0.03), black, 0, 0, 0.01)); g.add(M(cyl(0.11, 0.04), tailM, 0, 0, -0.005)); g.add(M(cyl(0.03, 0.045), revM, 0, 0, -0.008)); }); gpos.push([sx * hx, ty]); }
-    else if (st === 'quadAmber') { lamp(sx * (hx - 0.02), g => { g.add(M(cyl(0.09, 0.04), amber, sx * 0.12, 0, -0.005)); g.add(M(cyl(0.09, 0.04), tailM, -sx * 0.1, 0, -0.005)); g.add(M(new THREE.BoxGeometry(0.46, 0.22, 0.03), black, 0, 0, 0.012)); }); gpos.push([sx * (hx - 0.12), ty]); }
-    else if (st === 'tall') { const x = sx * (B.W / 2 * tw - 0.1); const g = new THREE.Group(); g.position.set(x, ty + 0.12, tz + 0.02); g.rotation.x = -tilt * 0.8; body.add(g); g.add(M(new THREE.BoxGeometry(0.12, 0.46, 0.04), black, 0, 0, 0.01)); g.add(M(new THREE.BoxGeometry(0.09, 0.42, 0.05), tailM, 0, 0, -0.004)); g.add(M(new THREE.BoxGeometry(0.09, 0.08, 0.052), revM, 0, -0.14, -0.005)); gpos.push([x, ty + 0.12]); }
-    else if (st === 'louver') { lamp(sx * (hx - 0.03), g => { g.add(M(new THREE.BoxGeometry(0.56, 0.17, 0.035), black, 0, 0, 0.01)); g.add(M(new THREE.BoxGeometry(0.52, 0.14, 0.045), basic(0xffffff, { map: cpTex('louver') }), 0, 0, -0.004)); g.add(M(new THREE.BoxGeometry(0.5, 0.1, 0.03), tailM, 0, 0, 0.004)); }); gpos.push([sx * (hx - 0.03), ty]); }
-    else if (st === 'tri') { lamp(sx * (hx - 0.02), g => { g.add(M(new THREE.BoxGeometry(0.52, 0.17, 0.035), black, 0, 0, 0.01)); for (const [dx, m] of [[sx * 0.17, tailM], [0, tailM], [-sx * 0.17, revM]]) g.add(M(new THREE.BoxGeometry(0.15, 0.13, 0.045), m, dx, 0, -0.004)); }); gpos.push([sx * (hx + 0.03), ty]); }
-    else if (st === 'slimLed') { lamp(sx * (hx - 0.05), g => { g.add(M(new THREE.BoxGeometry(0.5, 0.05, 0.04), tailM, 0, 0.03, -0.004)); g.add(M(new THREE.BoxGeometry(0.05, 0.12, 0.04), tailM, sx * 0.23, -0.01, -0.004)); g.add(M(new THREE.BoxGeometry(0.5, 0.11, 0.03), black, 0, 0, 0.01)); }); gpos.push([sx * (hx - 0.05), ty + 0.02]); }
-    else if (st === 'bar') { if (sx > 0) { lamp(0, g => { g.add(M(new THREE.BoxGeometry(B.W * tw * 0.82, 0.06, 0.04), basic(0xffffff, { map: cpTex('led') }), 0, 0.02, -0.004)); g.add(M(new THREE.BoxGeometry(B.W * tw * 0.86, 0.12, 0.03), black, 0, 0, 0.012)); }); } gpos.push([sx * hx, ty + 0.02]); }
-    else { lamp(sx * hx, g => { g.add(M(new THREE.BoxGeometry(0.44, 0.15, 0.04), black, 0, 0, 0.005)); g.add(M(new THREE.BoxGeometry(0.38, 0.11, 0.05), tailM, 0, 0, -0.003)); g.add(M(new THREE.BoxGeometry(0.08, 0.06, 0.05), revM, -sx * 0.25, 0, -0.003)); }); gpos.push([sx * hx, ty]); }
+    if (st === 'round2') { lamp(sx * (hx - 0.02), g => { for (const dx of [-0.12, 0.12]) { g.add(M(cyl(0.1, 0.03), black, dx, 0, 0.01)); g.add(M(cyl(0.08, 0.04), tailM, dx, 0, -0.005)); } }); gpos.push([sx * (hx - 0.02), ty, tz - 0.08]); }
+    else if (st === 'round1') { lamp(sx * hx, g => { g.add(M(cyl(0.135, 0.03), black, 0, 0, 0.01)); g.add(M(cyl(0.11, 0.04), tailM, 0, 0, -0.005)); g.add(M(cyl(0.03, 0.045), revM, 0, 0, -0.008)); }); gpos.push([sx * hx, ty, tz - 0.08]); }
+    else if (st === 'quadAmber') { lamp(sx * (hx - 0.02), g => { g.add(M(cyl(0.09, 0.04), amber, sx * 0.12, 0, -0.005)); g.add(M(cyl(0.09, 0.04), tailM, -sx * 0.1, 0, -0.005)); g.add(M(new THREE.BoxGeometry(0.46, 0.22, 0.03), black, 0, 0, 0.012)); }); gpos.push([sx * (hx - 0.12), ty, tz - 0.08]); }
+    else if (st === 'tall') {
+      if (isPillarTail && ghPoly) {
+        // estilo Fiat Punto: lanternas verticais coladas nas extremidades superiores da coluna C acompanhando a inclinação do vidro traseiro
+        const rd = B.prof ? 0.3 : D.round, prevBev = faceX.bev;
+        faceX.bev = 0.03 + rd * 0.03;
+        const y0 = B.belt + 0.04, y1 = B.H - 0.06;
+        const z0 = faceX(ghPoly, y0, false), z1 = faceX(ghPoly, y1, false);
+        faceX.bev = prevBev;
+        const ym = (y0 + y1) / 2, zm = (z0 + z1) / 2, len = Math.max(0.26, Math.hypot(y1 - y0, z1 - z0));
+        const pitch = Math.atan2(z1 - z0, y1 - y0);
+        const uG = clamp((ym - B.belt) / Math.max(0.2, B.H - B.belt), 0, 1);
+        const tG = smoothstep(hl * 0.42, hl + 0.05, Math.abs(zm));
+        const ghW = (B.W * 0.42) * (1 - rd * 0.16 * Math.pow(tG, 1.4)) * (1 - (0.05 + rd * 0.1) * uG);
+        const x = sx * (ghW - 0.055);
+        const g = new THREE.Group();
+        g.position.set(x, ym, zm + 0.006);
+        g.rotation.order = 'YXZ';
+        g.rotation.x = pitch;
+        g.rotation.z = sx * (0.04 + rd * 0.08);
+        body.add(g);
+        g.add(M(new THREE.BoxGeometry(0.11, len, 0.04), black, 0, 0, 0.012));
+        g.add(M(new THREE.BoxGeometry(0.085, len * 0.9, 0.046), tailM, 0, 0, -0.004));
+        g.add(M(new THREE.BoxGeometry(0.085, len * 0.18, 0.05), revM, 0, -len * 0.3, -0.006));
+        gpos.push([x, ym, zm - 0.08]);
+      } else {
+        // sedãs/cupês: lanterna vertical baixa colada no canto traseiro, sem ultrapassar a tampa
+        const lh = clamp(B.tail - B.clr - 0.26, 0.18, 0.30);
+        const ly = B.tail - 0.05 - lh / 2, lx = faceX(poly, ly, false);
+        const lz = (isFinite(lx) ? lx : -hl) - 0.01, ltilt = Math.atan2(faceX(poly, ly + 0.04, false) - faceX(poly, ly - 0.04, false), 0.08);
+        const x = sx * (B.W / 2 * tw - 0.12);
+        const g = new THREE.Group(); g.position.set(x, ly, lz); g.rotation.x = ltilt * 0.85; body.add(g);
+        g.add(M(new THREE.BoxGeometry(0.12, lh, 0.04), black, 0, 0, 0.01));
+        g.add(M(new THREE.BoxGeometry(0.09, lh * 0.88, 0.048), tailM, 0, 0, -0.004));
+        g.add(M(new THREE.BoxGeometry(0.09, lh * 0.2, 0.05), revM, 0, -lh * 0.28, -0.005));
+        gpos.push([x, ly, lz - 0.08]);
+      }
+    }
+    else if (st === 'louver') { lamp(sx * (hx - 0.03), g => { g.add(M(new THREE.BoxGeometry(0.56, 0.17, 0.035), black, 0, 0, 0.01)); g.add(M(new THREE.BoxGeometry(0.52, 0.14, 0.045), basic(0xffffff, { map: cpTex('louver') }), 0, 0, -0.004)); g.add(M(new THREE.BoxGeometry(0.5, 0.1, 0.03), tailM, 0, 0, 0.004)); }); gpos.push([sx * (hx - 0.03), ty, tz - 0.08]); }
+    else if (st === 'tri') { lamp(sx * (hx - 0.02), g => { g.add(M(new THREE.BoxGeometry(0.52, 0.17, 0.035), black, 0, 0, 0.01)); for (const [dx, m] of [[sx * 0.17, tailM], [0, tailM], [-sx * 0.17, revM]]) g.add(M(new THREE.BoxGeometry(0.15, 0.13, 0.045), m, dx, 0, -0.004)); }); gpos.push([sx * (hx + 0.03), ty, tz - 0.08]); }
+    else if (st === 'slimLed') { lamp(sx * (hx - 0.05), g => { g.add(M(new THREE.BoxGeometry(0.5, 0.05, 0.04), tailM, 0, 0.03, -0.004)); g.add(M(new THREE.BoxGeometry(0.05, 0.12, 0.04), tailM, sx * 0.23, -0.01, -0.004)); g.add(M(new THREE.BoxGeometry(0.5, 0.11, 0.03), black, 0, 0, 0.01)); }); gpos.push([sx * (hx - 0.05), ty + 0.02, tz - 0.08]); }
+    else if (st === 'bar') { if (sx > 0) { lamp(0, g => { g.add(M(new THREE.BoxGeometry(B.W * tw * 0.82, 0.06, 0.04), basic(0xffffff, { map: cpTex('led') }), 0, 0.02, -0.004)); g.add(M(new THREE.BoxGeometry(B.W * tw * 0.86, 0.12, 0.03), black, 0, 0, 0.012)); }); } gpos.push([sx * hx, ty + 0.02, tz - 0.08]); }
+    else { lamp(sx * hx, g => { g.add(M(new THREE.BoxGeometry(0.44, 0.15, 0.04), black, 0, 0, 0.005)); g.add(M(new THREE.BoxGeometry(0.38, 0.11, 0.05), tailM, 0, 0, -0.003)); g.add(M(new THREE.BoxGeometry(0.08, 0.06, 0.05), revM, -sx * 0.25, 0, -0.003)); }); gpos.push([sx * hx, ty, tz - 0.08]); }
   }
   if (st === 'bar') { // a barra também acende inteira no freio
     const bar = new THREE.Mesh(new THREE.BoxGeometry(B.W * tw * 0.8, 0.035, 0.03), tailM); bar.position.set(0, ty + 0.02, tz - 0.015); body.add(bar);
   }
-  for (const [x, y] of gpos) { const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW_TEX, color: 0xff2a1a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); gl.position.set(x, y, tz - 0.08); gl.scale.set(st === 'tall' ? 0.5 : 0.9, st === 'tall' ? 0.9 : 0.55, 1); body.add(gl); glows.push(gl); }
+  for (const [x, y, z] of gpos) { const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW_TEX, color: 0xff2a1a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); gl.position.set(x, y, z); gl.scale.set(st === 'tall' ? 0.45 : 0.9, st === 'tall' ? 0.85 : 0.55, 1); body.add(gl); glows.push(gl); }
   const py = B.clr + 0.22, pz = faceX(poly, py, false) - 0.045;
   add(0.42, 0.13, 0.02, basic(0xf0f0ec), 0, py, pz); add(0.42, 0.03, 0.022, basic(0x1d3c8a), 0, py + 0.055, pz - 0.002);
   add(B.W * tw * 0.88, 0.08, 0.04, black, 0, B.clr + 0.07, faceX(poly, B.clr + 0.07, false) - 0.025);
@@ -4421,7 +4634,7 @@ function buildThemed(T, def) {
   W.terrainH = groundH;
   // terreno
   {
-    const SIZE = Math.max(spanX, spanZ) + 2200, RES = th.big ? 190 : 165;
+    const SIZE = Math.max(spanX, spanZ) + 2200, RES = th.big ? 240 : 175;
     const geo = new THREE.PlaneGeometry(SIZE, SIZE, RES, RES); geo.rotateX(-Math.PI / 2); geo.translate(CX, 0, CZ);
     const pos = geo.attributes.position, cols = new Float32Array(pos.count * 3), g0 = th.ground, g2 = th.ground2 || [g0[0] * 0.85, g0[1] * 0.9, g0[2] * 0.85];
     for (let v = 0; v < pos.count; v++) {
@@ -4731,7 +4944,7 @@ function applyMobile() { document.body.classList.toggle('mobile', innerHeight <=
 addEventListener('resize', applyMobile);
 const DEF_SETUP = { laps: 3, opp: 7, diff: 0, time: 0, dir: 0, line: 2, track: 0, weather: 0, pit: 0 };
 const WEATHERS = [['limpo', 'Céu limpo'], ['nublado', 'Nublado'], ['chuva', 'Chuva']];
-const APP_VERSION = '1.2.1';
+const APP_VERSION = '1.3.0';
 const GH_REPO = 'dasilvasauro/entusiasta';
 const SYNC_KEY = 'entusiasta.sync.v1';
 const SAVE = { opts: Object.assign({}, DEF_OPTS), setup: Object.assign({}, DEF_SETUP), best: {}, car: 0, paint: {}, tunes: {}, career: null, updatedAt: 0 };
@@ -5247,6 +5460,8 @@ function trackIdx(id) { return TRACKS.findIndex(t => t.id === id); }
 function eligible(spec, req) {
   if (req.cls && !req.cls.includes(spec.cls)) return false;
   if (req.body && !req.body.includes(spec.body)) return false;
+  if (req.cont && brandContinent(spec.brand) !== req.cont) return false;
+  if (req.drive && spec.drive !== req.drive) return false;
   if (req.turbo && !spec.turbo) return false;
   if (req.ev && !spec.ev) return false;
   if (req.maxYear && spec.year > req.maxYear) return false;
@@ -5254,7 +5469,9 @@ function eligible(spec, req) {
 }
 function reqText(req) {
   const p = [];
+  if (req.cont && CONTINENTS[req.cont]) p.push('carros da ' + CONTINENTS[req.cont].name);
   if (req.body) p.push(req.body.includes('hatch') ? 'hatches' : 'conversíveis');
+  if (req.drive) p.push({ FF: 'tração dianteira', FR: 'tração traseira', '4WD': 'tração integral' }[req.drive] || req.drive);
   if (req.cls) p.push(req.cls.length === 1 ? 'somente classe ' + req.cls[0] : 'até classe ' + req.cls[req.cls.length - 1]);
   if (req.turbo) p.push('somente turbo');
   if (req.ev) p.push('somente elétricos');
@@ -5277,14 +5494,34 @@ function careerPayout(ev, pos, kudos) {
   const prize = ev.prize[pos - 1] || 0;
   C.money += prize + kudos;
   C.xp += kudos + (pos === 1 ? 600 : pos <= 3 ? 300 : 120);
-  const prev = C.done[ev.id];
-  if (!prev || pos < prev) C.done[ev.id] = pos;
-  if (pos === 1 && prev !== 1) C.wins = (C.wins || 0) + 1;
+  const prev = ev.seasonal ? C.seasonDone[ev.id] : C.done[ev.id];
+  if (ev.seasonal) {
+    if (!prev || pos < prev) C.seasonDone[ev.id] = pos;
+  } else {
+    if (!prev || pos < prev) C.done[ev.id] = pos;
+    if (pos === 1 && prev !== 1) C.wins = (C.wins || 0) + 1;
+  }
   msgs.push(['Premiação', fmtMoney(prize)], ['Bônus de kudos', fmtMoney(kudos)]);
-  if (pos <= 3 && ev.unlock) for (const t of ev.unlock) if (!C.tracks.includes(t)) { C.tracks.push(t); msgs.push(['Pista liberada', TRACKS[trackIdx(t)].name]); }
-  if (pos === 1 && ev.carPrize && prev !== 1) { const sp = carById(ev.carPrize); C.cars.push(newRec(sp.id)); msgs.push(['Carro de prêmio', BRANDS[sp.brand].name + ' ' + sp.model]); }
+  if (pos === 1) coachPush(`Vitória espetacular em "${ev.name}"! Você levou ${fmtMoney(prize + kudos)} no total. Continue nesse ritmo!`, 'Parabéns!');
+  else if (pos <= 3) coachPush(`Ótimo pódio (${pos}º lugar) em "${ev.name}"! Prêmio de ${fmtMoney(prize + kudos)} garantido.`, 'Pódio');
+  if (pos <= 3 && ev.unlock) for (const t of ev.unlock) if (!C.tracks.includes(t)) {
+    C.tracks.push(t); const tn = TRACKS[trackIdx(t)].name;
+    msgs.push(['Pista liberada', tn]);
+    coachPush(`Nova pista liberada: ${tn}! Já está disponível nas corridas e no Time Trial.`, 'Desbloqueio');
+  }
+  if (pos === 1 && ev.carPrize && prev !== 1) {
+    const sp = carById(ev.carPrize); C.cars.push(newRec(sp.id));
+    const cn = BRANDS[sp.brand].name + ' ' + sp.model;
+    msgs.push(['Carro de prêmio', cn]);
+    coachPush(`Você ganhou um carro de prêmio: ${cn}! Ele já está estacionado na sua garagem.`, 'Carro Novo!');
+  }
   const lvl1 = levelOf(C.xp);
-  if (lvl1 > lvl0) msgs.push(['Novo nível de piloto', 'Nível ' + lvl1 + (Object.keys(CLASS_LEVEL).filter(k => CLASS_LEVEL[k] === lvl1).length ? ', novos carros na concessionária' : '')]);
+  if (lvl1 > lvl0) {
+    const newCls = Object.keys(CLASS_LEVEL).filter(k => CLASS_LEVEL[k] === lvl1);
+    const newEvs = EVENTS2.filter(e => e.lvl === lvl1).map(e => e.name).slice(0, 3);
+    msgs.push(['Novo nível de piloto', 'Nível ' + lvl1 + (newCls.length ? ', novos carros na concessionária' : '')]);
+    coachPush(`Parabéns pelo Nível ${lvl1}!${newCls.length ? ' Carros de Classe ' + newCls.join(', ') + ' liberados nas concessionárias!' : ''}${newEvs.length ? ' Novos eventos disponíveis: ' + newEvs.join(', ') + '.' : ''}`, 'Subiu de Nível!');
+  }
   persist();
   return msgs;
 }
@@ -5678,6 +5915,159 @@ const PARTS = [
   { id: 'brk', name: 'Freios', icon: 'brake', lv: ['Esportivos', 'Pista', 'Competição'], eff: { brake: [0.06, 0.12, 0.18] }, cost: [0.02, 0.045, 0.08] },
   { id: 'aero', name: 'Aerodinâmica', icon: 'wing', lv: ['Defletores', 'Asa', 'Pacote completo'], eff: { down: [0.12, 0.25, 0.45] }, cost: [0.03, 0.06, 0.12] }
 ];
+// ---------- Peças Premium Exclusivas por Continente (marcação ★ PREMIUM) ----------
+const PREMIUM_PARTS = [
+  { id: 'pm_am_sc', cont: 'america', name: 'Supercharger Interlagos Pro', icon: 'engine', eff: { power: 0.12 }, cost: 0.18, minPrice: 6500, desc: '+12% potência com compressor mecânico calibrado para circuitos velozes.' },
+  { id: 'pm_am_diff', cont: 'america', name: 'Diferencial Autoblocante Pro', icon: 'tread', eff: { grip: 0.06, yaw: 0.12 }, cost: 0.13, minPrice: 4800, desc: '+6% aderência e +12% estabilidade nas saídas de curva.' },
+  { id: 'pm_am_ch', cont: 'america', name: 'Chassi Tubo-Carbono Track', icon: 'hammer', eff: { mass: -0.08, grip: 0.035 }, cost: 0.16, minPrice: 5500, desc: '−8% peso total e +3,5% aderência estrutural.' },
+  { id: 'pm_eu_aero', cont: 'europa', name: 'Kit Aero Carbono GT', icon: 'wing', eff: { down: 0.42, mass: -0.03 }, cost: 0.16, minPrice: 6000, desc: '+0,42 downforce, −3% peso e libera ajuste fino de asa no Paddock.', tune: 'aero' },
+  { id: 'pm_eu_brk', cont: 'europa', name: 'Freios Carbono-Cerâmica', icon: 'brake', eff: { brake: 0.22, mass: -0.02 }, cost: 0.14, minPrice: 5200, desc: '+22% poder de frenagem, −2% massa não suspensa e libera balanço de freios no Paddock.', tune: 'brk' },
+  { id: 'pm_eu_sus', cont: 'europa', name: 'Coilover Nürburgring Spec', icon: 'shock', eff: { grip: 0.075, yaw: 0.14 }, cost: 0.15, minPrice: 5600, desc: '+7,5% aderência, +14% controle de guinada e libera suspensão fina no Paddock.', tune: 'sus' },
+  { id: 'pm_as_trb', cont: 'asia', name: 'Turbo Titânio Twin-Scroll', icon: 'engine', eff: { power: 0.11, mass: -0.02 }, cost: 0.17, minPrice: 6200, desc: '+11% potência com resposta imediata em alta e −2% peso.' },
+  { id: 'pm_as_ecu', cont: 'asia', name: 'Central Telemetria Pro-ECU', icon: 'battery', eff: { power: 0.08, yaw: 0.08 }, cost: 0.13, minPrice: 4800, desc: '+8% potência, +8% controle e libera ajuste fino de marchas no Paddock.', tune: 'gears' },
+  { id: 'pm_as_exh', cont: 'asia', name: 'Escape Titânio Full-Flow', icon: 'plug', eff: { power: 0.06, mass: -0.045 }, cost: 0.12, minPrice: 4400, desc: '+6% potência e −4,5% peso com escape artesanal japonês.' }
+];
+function premPartPrice(p, spec) { return Math.max(p.minPrice || 4000, Math.round(spec.price * p.cost / 100) * 100); }
+function premCount(rec) { return rec && rec.premium ? Object.keys(rec.premium).filter(k => rec.premium[k]).length : 0; }
+// ---------- Calendário GT4 (avança no ritmo do jogador: 7 dias/semana, 28 dias/estação, 112 dias/ano) ----------
+const SEASONS = [
+  { id: 'verao', name: 'Verão', ico: '☀', weather: 0, tip: 'Asfalto quente e aderência alta — ótimo para recordes e pneus macios.' },
+  { id: 'outono', name: 'Outono', ico: '🍂', weather: 1, tip: 'Entardeceres dourados e serra nublada — ideal para clássicos e endurance.' },
+  { id: 'inverno', name: 'Inverno', ico: '❄', weather: 2, tip: 'Chuvas e neblina frequentes: aproveite pneus de chuva no Paddock.' },
+  { id: 'primavera', name: 'Primavera', ico: '🌸', weather: 0, tip: 'Clima ameno e pistas floridas — temporada de descontos nas concessionárias.' }
+];
+function calInfo(dayIn) {
+  const day = Math.max(1, (dayIn | 0) || (CR().day | 0) || 1);
+  const d0 = day - 1;
+  const year = Math.floor(d0 / 112) + 1;
+  const dayInYear = d0 % 112;
+  const seasonIdx = Math.floor(dayInYear / 28);
+  const season = SEASONS[seasonIdx];
+  const week = Math.floor(d0 / 7);
+  const weekInSeason = Math.floor((dayInYear % 28) / 7) + 1;
+  const dayInWeek = (d0 % 7) + 1;
+  return {
+    day, year, seasonIdx, season, week, weekInSeason, dayInWeek,
+    weekKey: 'Y' + year + 'W' + week,
+    nextWeekIn: 7 - dayInWeek + 1,
+    nextSeasonIn: 28 - (dayInYear % 28),
+    label: `Ano ${year} · ${season.ico} ${season.name} · Semana ${weekInSeason} · Dia ${day}`,
+    short: `Ano ${year} · ${season.ico} ${season.name} · Dia ${day}`
+  };
+}
+function seasonalPromos(dayIn) {
+  const cal = calInfo(dayIn), rng = mulberry32(seedOf('promo-' + cal.week));
+  const out = [];
+  for (const cid of CONT_ORDER) {
+    const brands = BRAND_ORDER_ALL.filter(b => brandContinent(b) === cid);
+    if (!brands.length) continue;
+    const brand = brands[Math.floor(rng() * brands.length)];
+    const pct = [15, 20, 25][Math.floor(rng() * 3)];
+    out.push({ cont: cid, brand, pct });
+  }
+  return out;
+}
+function brandPromoPct(brandId) {
+  const p = seasonalPromos().find(x => x.brand === brandId);
+  return p ? p.pct : 0;
+}
+function dealerPrice(spec) {
+  const pct = brandPromoPct(spec.brand);
+  const price = pct ? Math.round(spec.price * (1 - pct / 100) / 100) * 100 : spec.price;
+  return { base: spec.price, price, pct };
+}
+function seasonalEvents(dayIn) {
+  const cal = calInfo(dayIn), rng = mulberry32(seedOf('seas-' + cal.week));
+  const s = cal.season;
+  const seasonTracks = {
+    verao: ['santos', 'bc', 'salvador', 'recife', 'ilhabela'],
+    outono: ['campos', 'serramar', 'japi', 'vale', 'terra'],
+    inverno: ['interlagos', 'mantiqueira', 'guarapiranga', 'gru', 'paulista'],
+    primavera: ['holambra', 'ribeirao', 'chapeco', 'brasilia', 'cerrado']
+  }[s.id];
+  const pickT = arr => arr[Math.floor(rng() * arr.length)];
+  const contFocus = CONT_ORDER[cal.week % 3];
+  const driftGoal = 1400 + Math.floor(rng() * 6) * 200;
+  return [
+    {
+      id: 'se_main_' + cal.week, seasonal: true, series: 'Sazonal · ' + s.name,
+      name: `Festival de ${s.name} (Sem. ${cal.weekInSeason})`,
+      track: pickT(seasonTracks), laps: 3, time: cal.seasonIdx === 1 ? 1 : cal.seasonIdx === 2 ? 2 : 0, weather: s.weather,
+      req: {}, lvl: 1, diff: 0.78, pow: 0.92, prize: [18000, 11000, 6500, 3800, 2200, 1400],
+      desc: `Evento principal da semana de ${s.name.toLowerCase()}. ${s.tip}`
+    },
+    {
+      id: 'se_cont_' + cal.week, seasonal: true, series: 'Sazonal · ' + CONTINENTS[contFocus].name,
+      name: `Encontro ${CONTINENTS[contFocus].name} (Sem. ${cal.weekInSeason})`,
+      track: pickT(['interlagos', 'vale', 'guarapiranga', 'moema', 'paulista', 'cerrado']), laps: 3, time: Math.floor(rng() * 3), weather: rng() < 0.35 ? 1 : 0,
+      req: { cont: contFocus }, lvl: 1, diff: 0.80, pow: 0.93, prize: [22000, 13500, 8000, 4800, 2800, 1800],
+      desc: `Destaque semanal para carros da ${CONTINENTS[contFocus].name}. Premiação turbinada!`
+    },
+    {
+      id: 'se_drift_' + cal.week, seasonal: true, series: 'Sazonal · Drift',
+      name: `Drift Sazonal de ${s.name}`,
+      track: pickT(['campos', 'serramar', 'ilhabela', 'japi', 'vila']), laps: 2, opp: 0, driftGoal, time: 1, weather: 0,
+      req: {}, lvl: 1, diff: 0.72, pow: 0.88, prize: [16000, 16000, 16000],
+      desc: `Desafio solo sem adversários: some ${driftGoal.toLocaleString('pt-BR')} pontos de drift para levar o prêmio!`
+    }
+  ];
+}
+// ---------- Coach Assistente: Beto Tavares ----------
+const COACH_SVG = `<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">
+  <rect width="64" height="64" fill="#1e222b"/>
+  <circle cx="32" cy="58" r="22" fill="#2a2f3c"/>
+  <path d="M21 44 L32 54 L43 44" fill="none" stroke="#c8141f" stroke-width="4"/>
+  <circle cx="32" cy="30" r="13" fill="#d9a982"/>
+  <path d="M18 24 C19 13 45 13 46 24 Z" fill="#c8141f"/>
+  <path d="M16 24 L49 24 L47 20 L18 20 Z" fill="#17181d"/>
+  <rect x="16" y="27" width="4" height="10" rx="2" fill="#22252d"/>
+  <rect x="44" y="27" width="4" height="10" rx="2" fill="#22252d"/>
+  <path d="M46 35 Q44 41 36 40" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="27" cy="30" r="1.6" fill="#1b1c20"/><circle cx="37" cy="30" r="1.6" fill="#1b1c20"/>
+  <path d="M27 36 Q32 40 37 36" fill="none" stroke="#6b3d24" stroke-width="1.8" stroke-linecap="round"/>
+</svg>`;
+function coachPush(text, tag) {
+  const C = CR(), cal = calInfo(C.day);
+  C.coachLog = C.coachLog || [];
+  C.coachLog.unshift({ day: cal.day, tag: tag || 'Novidade', text });
+  if (C.coachLog.length > 14) C.coachLog.length = 14;
+  GS.coachIdx = 0;
+}
+function advanceDay(n, silent) {
+  const C = CR(), before = calInfo(C.day);
+  C.day = Math.max(1, (C.day | 0) || 1) + (n || 1);
+  const after = calInfo(C.day);
+  if (!silent) {
+    if (after.seasonIdx !== before.seasonIdx) {
+      coachPush(`Chegamos ao ${after.season.name} (Ano ${after.year})! ${after.season.tip} Confira os novos Eventos Sazonais e promoções no mapa!`, 'Nova Estação');
+    } else if (after.week !== before.week) {
+      const pr = seasonalPromos(after.day);
+      coachPush(`Nova semana (Semana ${after.weekInSeason} de ${after.season.name})! Novos Eventos Sazonais, seminovos renovados e promoções em ${pr.map(x => BRANDS[x.brand].name + ' (−' + x.pct + '%)').join(', ')}.`, 'Virada de Semana');
+    }
+  }
+  persist();
+}
+function coachMessages() {
+  const C = CR(), cal = calInfo(C.day), promos = seasonalPromos(C.day), seas = seasonalEvents(C.day), cur = curCar();
+  const list = [];
+  for (const m of (C.coachLog || []).slice(0, 5)) list.push({ tag: m.tag + ' · Dia ' + m.day, text: m.text });
+  if (!C.cars.length) {
+    list.push({ tag: 'Primeiro passo', text: `Bem-vindo ao Modo Carreira! Visite a América, Europa ou Ásia no mapa para escolher seu primeiro carro 0 km — ou dê uma olhada nos Seminovos. Aproveite ${BRANDS[promos[0].brand].name} com ${promos[0].pct}% de desconto nesta semana!` });
+  }
+  const undoneSeas = seas.filter(e => !C.seasonDone[e.id]);
+  if (undoneSeas.length) {
+    list.push({ tag: 'Eventos Sazonais · ' + cal.season.name, text: `Faltam ${cal.nextWeekIn} ${cal.nextWeekIn === 1 ? 'dia' : 'dias'} para virar a semana! Ainda há ${undoneSeas.length} ${undoneSeas.length === 1 ? 'evento sazonal' : 'eventos sazonais'} ativo(s), incluindo "${undoneSeas[0].name}".` });
+  }
+  list.push({ tag: 'Promoções da Semana', text: `Descontos sazonais ativos nas concessionárias: ${promos.map(p => `${BRANDS[p.brand].name} (−${p.pct}%)`).join(' · ')}.` });
+  if (cur && condAvg(cur) < 0.72) {
+    list.push({ tag: 'Lembrete de Oficina', text: `Seu ${BRANDS[carById(cur.id).brand].name} ${carById(cur.id).model} está com ${Math.round(condAvg(cur) * 100)}% de conservação. Passe na Oficina Geral antes da próxima prova!` });
+  }
+  if (cur && premCount(cur) === 0) {
+    list.push({ tag: 'Tuning Premium ★', text: `Dica: cada continente (América, Europa e Ásia) tem uma Garagem de Tuning personalizada com peças ★ PREMIUM exclusivas que elevam seu carro a outro patamar!` });
+  }
+  list.push({ tag: 'Calendário Mundial', text: `Estamos no ${cal.label}. Faltam ${cal.nextSeasonIn} dias para a próxima estação (${SEASONS[(cal.seasonIdx + 1) % 4].name}). Cada corrida, licença ou compra avança 1 dia no calendário.` });
+  return list;
+}
 const PAINT_PRICE = { E: 1800, D: 2600, C: 4500, B: 8000, A: 18000, S: 6000 };
 const KUDOS_REQ = {}; // carros que exigem média de kudos por km
 (function () {
@@ -5688,7 +6078,7 @@ const KUDOS_REQ = {}; // carros que exigem média de kudos por km
   }
 })();
 function newRec(id, used) {
-  const C = CR(), r = { uid: C.uid++, id, km: 0, oil: 1, tires: 1, align: 1, health: 1, parts: {}, paint: null };
+  const C = CR(), r = { uid: C.uid++, id, km: 0, oil: 1, tires: 1, align: 1, health: 1, parts: {}, premium: {}, paint: null };
   if (used) Object.assign(r, used);
   return r;
 }
@@ -5696,13 +6086,21 @@ function recOf(uid) { return CR().cars.find(c => c.uid === uid); }
 // garante campos novos em saves antigos
 function migrateCareer() {
   const C = CR();
-  for (const r of C.cars) for (const [k, v] of Object.entries({ km: 0, oil: 1, tires: 1, align: 1, health: 1, parts: {}, paint: null })) if (r[k] === undefined) r[k] = typeof v === 'object' && v ? {} : v;
+  for (const r of C.cars) for (const [k, v] of Object.entries({ km: 0, oil: 1, tires: 1, align: 1, health: 1, parts: {}, premium: {}, paint: null })) if (r[k] === undefined) r[k] = typeof v === 'object' && v ? {} : v;
   if (!C.lic) C.lic = { tests: {}, passed: [] };
   if (!C.kHist) C.kHist = [];
   if (!C.daily) C.daily = { date: '', done: {} };
   if (!C.usedBought) C.usedBought = {};
+  if (!C.day || C.day < 1) C.day = 1;
+  if (!C.seasonDone) C.seasonDone = {};
+  if (!Array.isArray(C.coachLog)) C.coachLog = [];
 }
-function partMul(rec, key) { let m = 0; for (const p of PARTS) { const l = rec.parts[p.id]; if (l && p.eff[key]) m += p.eff[key][l - 1]; } return m; }
+function partMul(rec, key) {
+  let m = 0;
+  for (const p of PARTS) { const l = rec.parts && rec.parts[p.id]; if (l && p.eff[key]) m += p.eff[key][l - 1]; }
+  if (rec.premium) for (const p of PREMIUM_PARTS) if (rec.premium[p.id] && p.eff[key]) m += p.eff[key];
+  return m;
+}
 // especificação efetiva: estado do carro + peças
 function effSpec(spec, rec) {
   if (!rec) return spec;
@@ -5735,7 +6133,7 @@ function kudosOk(spec) { return !KUDOS_REQ[spec.id] || SAVE.opts.unlock || kudos
 function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function seedOf(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 function usedMarket() {
-  const key = dayKey(), rng = mulberry32(seedOf('usados' + key)), C = CR(), lvl = levelOf(C.xp);
+  const key = calInfo().weekKey, rng = mulberry32(seedOf('usados-' + key)), C = CR(), lvl = levelOf(C.xp);
   const pool = CARS.filter(c => c.brand !== 'stock' && (SAVE.opts.unlock || CLASS_LEVEL[c.cls] <= lvl + 2));
   const out = [];
   for (let k = 0; k < 12; k++) {
@@ -5858,7 +6256,7 @@ function licAvailable(L) { const k = LIC_ORDER.indexOf(L.id); return SAVE.opts.u
 // ---------- eventos e copas da carreira ----------
 const SERIES_COLOR = { 'Estreia': '#6f8a9e', 'Copa Popular': '#7e9e6f', 'Conversíveis': '#9e8f6f', 'Hot Hatch Paulista': '#9e6f6f', 'Clássicos Nacionais': '#8a7a5a', 'Campeonato Classe D': '#6f9e96', 'Noturno': '#5a6688', 'Desafio Turbo': '#9e7d5a', 'Elétricos': '#5a8a9e', 'Campeonato Classe C': '#8a6f9e', 'Stock Car Brasil': '#9e5a5a', 'Campeonato Classe B': '#6f6f9e', 'Grand Prix Entusiasta': '#b3121b' };
 const CUP_POINTS = [15, 12, 10, 8, 6, 5, 4, 3, 2, 1];
-Object.assign(SERIES_COLOR, { 'Noites de Moema': '#5a6a9e', 'Rota das Flores': '#9e6f8f', 'Copa do Litoral': '#4f8a9e', 'Copa Nordeste': '#b08a4a', 'Desafio da Serra': '#5f8a5a', 'Endurance': '#9e9a5a', '200 Milhas': '#a05040', 'Capitais': '#7a7a9e', 'Mantiqueira': '#4a7a5a' });
+Object.assign(SERIES_COLOR, { 'Noites de Moema': '#5a6a9e', 'Rota das Flores': '#9e6f8f', 'Copa do Litoral': '#4f8a9e', 'Copa Nordeste': '#b08a4a', 'Desafio da Serra': '#5f8a5a', 'Endurance': '#9e9a5a', '200 Milhas': '#a05040', 'Capitais': '#7a7a9e', 'Mantiqueira': '#4a7a5a', 'América': '#2b8a4e', 'Europa': '#3a74d4', 'Ásia': '#d82a38' });
 const EVENTS2 = [
   { id: 'st1', series: 'Estreia', name: 'Corrida de estreia', track: 'terra', laps: 2, time: 0, req: { cls: ['E'] }, lvl: 1, diff: 0.62, pow: 0.82, prize: [3000, 1800, 1100, 700, 400, 250] },
   { id: 'pop', series: 'Copa Popular', name: 'Copa Popular', type: 'cup', rounds: [{ track: 'terra', laps: 2, time: 0 }, { track: 'vila', laps: 2, time: 1 }, { track: 'gru', laps: 3, time: 0 }], req: { cls: ['E'] }, lic: 'E', lvl: 1, diff: 0.68, pow: 0.85, prize: [12000, 7000, 4500, 2800, 1700, 1000], unlock: ['vale'], carPrize: 'barchetta' },
@@ -5881,7 +6279,17 @@ const EVENTS2 = [
   { id: 'cap', series: 'Capitais', name: 'Copa das Capitais', type: 'cup', rounds: [{ track: 'paulista', laps: 3, time: 2 }, { track: 'centro', laps: 3, time: 1 }, { track: 'chapeco', laps: 3, time: 0 }, { track: 'brasilia', laps: 3, time: 1 }], req: { cls: ['E', 'D', 'C', 'B'] }, lic: 'B', lvl: 6, diff: 0.89, pow: 0.98, prize: [160000, 96000, 59000, 35000, 21000, 13000] },
   { id: 'ser', series: 'Desafio da Serra', name: 'Desafio da Serra', type: 'cup', rounds: [{ track: 'campos', laps: 2, time: 0, weather: 1 }, { track: 'serramar', laps: 2, time: 1, weather: 2 }, { track: 'japi', laps: 2, time: 2 }], req: { cls: ['E', 'D', 'C', 'B'] }, lic: 'B', lvl: 6, diff: 0.89, pow: 0.98, prize: [170000, 100000, 62000, 37000, 22000, 14000] },
   { id: 'mtq', series: 'Mantiqueira', name: 'Anel da Mantiqueira', track: 'mantiqueira', laps: 2, time: 0, req: {}, lic: 'A', lvl: 7, diff: 0.92, pow: 1.0, prize: [260000, 156000, 95000, 57000, 35000, 22000] },
-  { id: 'gp', series: 'Grand Prix Entusiasta', name: 'Grand Prix Entusiasta', type: 'cup', rounds: [{ track: 'vale', laps: 10, time: 1, pit: 'req' }, { track: 'bc', laps: 4, time: 2 }, { track: 'cerrado', laps: 8, time: 0, pit: 'req' }, { track: 'mantiqueira', laps: 1, time: 1, weather: 2 }], req: {}, lic: 'A', lvl: 8, diff: 0.94, pow: 1.0, prize: [420000, 250000, 150000, 90000, 55000, 34000] }
+  { id: 'gp', series: 'Grand Prix Entusiasta', name: 'Grand Prix Entusiasta', type: 'cup', rounds: [{ track: 'vale', laps: 10, time: 1, pit: 'req' }, { track: 'bc', laps: 4, time: 2 }, { track: 'cerrado', laps: 8, time: 0, pit: 'req' }, { track: 'mantiqueira', laps: 1, time: 1, weather: 2 }], req: {}, lic: 'A', lvl: 8, diff: 0.94, pow: 1.0, prize: [420000, 250000, 150000, 90000, 55000, 34000] },
+  // ---------- Eventos e Campeonatos Exclusivos por Continente ----------
+  { id: 'am_st', cont: 'america', series: 'América', name: 'Troféu Interlagos', track: 'interlagos', laps: 3, time: 0, req: { cont: 'america', cls: ['E', 'D'] }, lvl: 1, diff: 0.72, pow: 0.88, prize: [8500, 5200, 3200, 1900, 1100, 700] },
+  { id: 'am_mus', cont: 'america', series: 'América', name: 'Desafio Muscle & V8', track: 'piracicaba', laps: 5, time: 1, req: { cont: 'america', drive: 'FR', cls: ['D', 'C', 'B'] }, lic: 'D', lvl: 3, diff: 0.82, pow: 0.94, prize: [26000, 16000, 10000, 6000, 3600, 2200] },
+  { id: 'am_cup', cont: 'america', series: 'América', name: 'Copa Pan-Americana', type: 'cup', rounds: [{ track: 'interlagos', laps: 3, time: 0 }, { track: 'cerrado', laps: 4, time: 1 }, { track: 'piracicaba', laps: 6, time: 2 }], req: { cont: 'america' }, lic: 'C', lvl: 4, diff: 0.86, pow: 0.96, prize: [85000, 52000, 32000, 19000, 11500, 7000] },
+  { id: 'eu_st', cont: 'europa', series: 'Europa', name: 'Clássico do Velho Continente', track: 'vila', laps: 3, time: 1, req: { cont: 'europa', cls: ['E', 'D'] }, lvl: 1, diff: 0.73, pow: 0.88, prize: [8500, 5200, 3200, 1900, 1100, 700] },
+  { id: 'eu_ser', cont: 'europa', series: 'Europa', name: 'Passo Alpino da Serra', track: 'serramar', laps: 2, time: 1, weather: 1, req: { cont: 'europa', cls: ['D', 'C', 'B'] }, lic: 'D', lvl: 3, diff: 0.83, pow: 0.94, prize: [28000, 17000, 10500, 6200, 3800, 2300] },
+  { id: 'eu_cup', cont: 'europa', series: 'Europa', name: 'Campeonato Turismo Europeu', type: 'cup', rounds: [{ track: 'campos', laps: 2, time: 0 }, { track: 'vale', laps: 4, time: 1 }, { track: 'guarapiranga', laps: 4, time: 2, weather: 1 }], req: { cont: 'europa' }, lic: 'C', lvl: 4, diff: 0.86, pow: 0.96, prize: [90000, 55000, 34000, 20000, 12000, 7500] },
+  { id: 'as_st', cont: 'asia', series: 'Ásia', name: 'Noite JDM em Moema', track: 'moema', laps: 3, time: 2, req: { cont: 'asia', cls: ['E', 'D'] }, lvl: 1, diff: 0.73, pow: 0.88, prize: [8500, 5200, 3200, 1900, 1100, 700] },
+  { id: 'as_drf', cont: 'asia', series: 'Ásia', name: 'Touge Asiático — Drift', track: 'campos', laps: 2, opp: 0, driftGoal: 1800, time: 2, weather: 0, req: { cont: 'asia' }, lic: 'E', lvl: 2, diff: 0.75, pow: 0.9, prize: [22000, 22000, 22000] },
+  { id: 'as_cup', cont: 'asia', series: 'Ásia', name: 'Super GT Ásia', type: 'cup', rounds: [{ track: 'bc', laps: 3, time: 2 }, { track: 'paulista', laps: 3, time: 2 }, { track: 'guarapiranga', laps: 4, time: 1 }], req: { cont: 'asia' }, lic: 'C', lvl: 4, diff: 0.86, pow: 0.96, prize: [92000, 56000, 35000, 21000, 12500, 7800] }
 ];
 function eventState(e) {
   const C = CR(), lvl = levelOf(C.xp);
@@ -5964,36 +6372,44 @@ function card(o) {
 }
 function stripRows(a, b) { $('rowA').innerHTML = a || ''; $('rowB').innerHTML = b || ''; }
 
-// ---------- Eventos: rolagem horizontal colorida ----------
-function renderEvents2(keepSel) {
+// ---------- Eventos: rolagem horizontal colorida (todos ou filtrados por continente) ----------
+function renderEvents2(keepSel, contFilter) {
   GS.mode = 'career'; migrateCareer();
-  const C = CR(), list = EVENTS2.filter((e, k) => eventVisible(e, k));
+  if (contFilter !== undefined) GS.evCont = contFilter;
+  const C = CR();
+  const baseList = GS.evCont ? EVENTS2.filter(e => e.cont === GS.evCont) : EVENTS2.filter((e, k) => eventVisible(e, k));
+  const list = baseList.length ? baseList : EVENTS2.slice(0, 4);
   if (!keepSel || !list.find(e => e.id === GS.evSel)) GS.evSel = (list.find(e => eventState(e).ok && C.done[e.id] !== 1) || list[0]).id;
   const lic = LIC_ORDER.map(l => `<span class="licb ${C.lic.passed.includes(l) ? 'on' : ''}">${l}</span>`).join('');
-  stripRows(`<span class="note" style="align-self:center">Licenças ${lic} &nbsp; Kudos médio ${kudosAvg()} por km &nbsp; ${C.cup ? 'Copa em andamento: ' + C.cup.def.name + ', etapa ' + (C.cup.round + 1) + ' de ' + C.cup.def.rounds.length : ''}</span>`,
+  const contHead = GS.evCont ? `Eventos exclusivos · ${CONTINENTS[GS.evCont].name} &nbsp;` : '';
+  stripRows(`<span class="note" style="align-self:center">${contHead}Licenças ${lic} &nbsp; Kudos médio ${kudosAvg()} por km &nbsp; ${C.cup ? 'Copa em andamento: ' + C.cup.def.name + ', etapa ' + (C.cup.round + 1) + ' de ' + C.cup.def.rounds.length : ''}</span>`,
     list.map(e => { const st = eventState(e), best = C.done[e.id];
       const trk = e.type === 'cup' ? e.rounds.length + ' etapas' : TRACKS[trackIdx(e.track)].short + ', ' + e.laps + ' voltas';
       return card({ id: e.id, focus: 'evPick', sel: e.id === GS.evSel, dark: !st.ok, color: SERIES_COLOR[e.series], title: e.name, l1: trk, badge: e.lic || '–', l2: reqText(e.req), r2: best ? (best === 1 ? 'Venceu' : best + 'º') : fmtMoney(e.prize[0]), tip: e.name + '. ' + (st.ok ? reqText(e.req) + '.' : st.why) });
     }).join(''));
-  setCrumb('Carreira / Eventos'); renderEventPanel();
+  setCrumb(GS.evCont ? 'Carreira / ' + CONTINENTS[GS.evCont].name + ' / Eventos' : 'Carreira / Eventos');
+  renderEventPanel();
 }
 function renderEventPanel() {
-  const e = EVENTS2.find(x => x.id === GS.evSel), C = CR(), st = eventState(e);
+  const e = EVENTS2.find(x => x.id === GS.evSel) || seasonalEvents().find(x => x.id === GS.evSel), C = CR(), st = eventState(e);
+  if (!e) return;
   const rows = [];
   if (e.type === 'cup') rows.push(['Formato', 'Copa de ' + e.rounds.length + ' etapas por pontos']), e.rounds.forEach((r, k) => rows.push(['Etapa ' + (k + 1), TRACKS[trackIdx(r.track)].short + ', ' + r.laps + ' voltas, ' + PRESETS[TIMES[r.time]].label.toLowerCase() + (r.weather ? ', ' + WEATHERS[r.weather][1].toLowerCase() : '')]));
   else rows.push(['Pista', TRACKS[trackIdx(e.track)].name], ['Voltas', e.laps], ['Horário', PRESETS[TIMES[e.time]].label + (e.weather ? ', ' + WEATHERS[e.weather][1].toLowerCase() : '')]);
-  rows.push(['Carros', reqText(e.req)], ['Licença', e.lic ? 'Licença ' + e.lic : 'Não exige'], ['Adversários', '7, ' + diffLabel(e.diff).toLowerCase()], [e.type === 'cup' ? 'Prêmio final' : 'Premiação', e.prize.slice(0, 3).map((p, k) => (k + 1) + 'º ' + fmtMoney(p)).join(', ')]);
+  rows.push(['Carros', reqText(e.req)], ['Licença', e.lic ? 'Licença ' + e.lic : 'Não exige'], ['Adversários', e.opp === 0 ? 'Nenhum (pista livre · drift)' : '7, ' + diffLabel(e.diff).toLowerCase()], [e.type === 'cup' ? 'Prêmio final' : 'Premiação', e.driftGoal ? 'Meta ' + e.driftGoal.toLocaleString('pt-BR') + ' pts → ' + fmtMoney(e.prize[0]) : e.prize.slice(0, 3).map((p, k) => (k + 1) + 'º ' + fmtMoney(p)).join(', ')]);
   if (e.type === 'cup') rows.push(['Pontos por etapa', CUP_POINTS.slice(0, 5).join(', ') + '…']);
   if (e.unlock) rows.push(['Pódio libera', e.unlock.map(t => TRACKS[trackIdx(t)].name).join(', ')]);
   if (e.carPrize) { const sp = carById(e.carPrize); rows.push(['Vitória dá', BRANDS[sp.brand].name + ' ' + sp.model]); }
-  if (C.done[e.id]) rows.push(['Seu melhor resultado', C.done[e.id] + 'º']);
+  const doneRec = e.seasonal ? C.seasonDone[e.id] : C.done[e.id];
+  if (doneRec) rows.push(['Seu melhor resultado', e.driftGoal ? 'Meta atingida' : doneRec + 'º']);
   const cur = curCar(), curOk = cur && eligible(carById(cur.id), e.req);
-  const carsHtml = st.cars.length ? '<div class="list">' + st.cars.map(r => { const sp = carById(r.id); return `<button class="btn nav ${r.uid === C.cur ? 'sel' : ''}" data-act="evCar" data-id="${r.uid}"><span>${BRANDS[sp.brand].name} ${sp.model}</span><span class="r">${r.uid === C.cur ? 'Selecionado' : 'Estado ' + Math.round(condAvg(r) * 100) + '%'}</span></button>`; }).join('') + '</div>' : '';
+  const carsHtml = st.cars.length ? '<div class="list">' + st.cars.map(r => { const sp = carById(r.id); return `<button class="btn nav ${r.uid === C.cur ? 'sel' : ''}" data-act="evCar" data-id="${r.uid}"><span>${flagSvg(BRANDS[sp.brand].country)} ${BRANDS[sp.brand].name} ${sp.model}${premCount(r) ? '<span class="prem-badge">★ ' + premCount(r) + '</span>' : ''}</span><span class="r">${r.uid === C.cur ? 'Selecionado' : 'Estado ' + Math.round(condAvg(r) * 100) + '%'}</span></button>`; }).join('') + '</div>' : '';
   const going = C.cup && C.cup.id === e.id;
   const ok = st.ok && curOk;
-  gen(e.name, 'Eventos / ' + e.series, facts(rows) + (carsHtml ? '<p class="note">Carro para este evento</p>' + carsHtml : '') + `<p class="note">${!st.ok ? st.why : !curOk ? 'Selecione um carro compatível acima.' : going ? 'Copa em andamento: etapa ' + (C.cup.round + 1) + ' de ' + e.rounds.length + '.' : ''}</p>`,
-    (ok ? `<button class="btn primary nav" data-act="evGo">${going ? 'Continuar copa' : e.type === 'cup' ? 'Iniciar copa' : 'Correr'}</button>` : `<button class="btn dis nav">Correr</button>`) + (st.needCar ? `<button class="btn nav" data-act="toDealer">Ir à concessionária</button>` : ''),
-    { strip: true, keep: true, wide: true });
+  const backBtn = e.seasonal ? `<button class="btn nav" data-act="toSeasonal">Voltar aos Sazonais</button>` : GS.evCont ? `<button class="btn nav" data-act="toCont" data-id="${GS.evCont}">Voltar para ${CONTINENTS[GS.evCont].name}</button>` : '';
+  gen(e.name, (e.seasonal ? 'Sazonais / ' : 'Eventos / ') + e.series, (e.desc ? `<p class="desc">${e.desc}</p>` : '') + facts(rows) + (carsHtml ? '<p class="note">Carro para este evento</p>' + carsHtml : '') + `<p class="note">${!st.ok ? st.why : !curOk ? 'Selecione um carro compatível acima.' : going ? 'Copa em andamento: etapa ' + (C.cup.round + 1) + ' de ' + e.rounds.length + '.' : ''}</p>`,
+    (ok ? `<button class="btn primary nav" data-act="evGo">${going ? 'Continuar copa' : e.type === 'cup' ? 'Iniciar copa' : 'Correr'}</button>` : `<button class="btn dis nav">Correr</button>`) + (st.needCar ? `<button class="btn nav" data-act="${e.req.cont ? 'toContDealer' : 'toDealer'}" data-id="${e.req.cont || ''}">Ir à concessionária${e.req.cont ? ' (' + CONTINENTS[e.req.cont].name + ')' : ''}</button>` : '') + backBtn,
+    { strip: !e.seasonal, keep: true, wide: true });
 }
 function careerCfg(ev, round) {
   const rec = curCar(), base = carById(rec.id);
@@ -6004,6 +6420,118 @@ function careerCfg(ev, round) {
   if (round) { const cup = CR().cup; cfg.cup = cup; cfg.ai = cup.field.map(f => ({ name: f.name, spec: carById(f.specId), color: f.color })); }
   else cfg.ai = opp > 0 ? pickAI(ev, base, opp).map(sp => ({ spec: sp })) : [];
   return cfg;
+}
+
+// ---------- Hub por Continente (América, Europa, Ásia) ----------
+function renderContinent(contId) {
+  GS.mode = 'career'; GS.genBar = 'career'; migrateCareer();
+  const cid = CONTINENTS[contId] ? contId : (GS.contId || 'america');
+  GS.contId = cid;
+  const ct = CONTINENTS[cid], C = CR();
+  const brands = BRAND_ORDER_ALL.filter(b => brandContinent(b) === cid);
+  const promos = seasonalPromos().filter(p => p.cont === cid);
+  const evs = EVENTS2.filter(e => e.cont === cid);
+  const won = evs.filter(e => C.done[e.id] === 1).length;
+  const prems = PREMIUM_PARTS.filter(p => p.cont === cid);
+  const flagsHtml = ct.countries.map(cn => `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#cfd0d6;background:#1c1e26;padding:2px 6px;border-radius:3px">${flagSvg(cn)} ${cn}</span>`).join('');
+  const promoHtml = promos.length
+    ? `<p class="note" style="color:#f0c040">★ Promoção sazonal ativa nesta semana: <b>${BRANDS[promos[0].brand].name}</b> com <b>−${promos[0].pct}%</b> em todos os carros 0 km!</p>`
+    : '';
+  const body = `
+    <div class="cont-hero" style="border-left:3px solid ${ct.color}">
+      <div><b style="font-family:var(--cond);font-size:17px">${ct.name}</b><div class="cont-flags">${flagsHtml}</div></div>
+      <div style="text-align:right;font-size:11.5px;color:#b8b8c0"><b>${brands.length}</b> marcas<br><b>${won}/${evs.length}</b> vitórias</div>
+    </div>
+    ${promoHtml}
+    <p class="desc">${ct.tuner}: ${ct.tunerDesc}</p>
+    <div class="list">
+      <button class="btn primary nav" data-act="toContDealer" data-id="${cid}"><span>Concessionárias da ${ct.name}${promos.length ? '<span class="promo-badge">−' + promos[0].pct + '% PROMO</span>' : ''}</span><span class="r">${brands.length} marcas</span></button>
+      <button class="btn nav" data-act="toContEvents" data-id="${cid}"><span>Eventos e Campeonatos (${ct.name})</span><span class="r">${won}/${evs.length} vencidos</span></button>
+      <button class="btn prem nav" data-act="toPremShop" data-id="${cid}"><span>${ct.tuner}<span class="prem-badge">★ PREMIUM</span></span><span class="r">${prems.length} peças exclusivas</span></button>
+      <button class="btn nav" data-act="toCareer">Voltar ao Mapa Mundial</button>
+    </div>`;
+  setCrumb('Carreira / ' + ct.name);
+  gen(ct.name, 'Mapa Mundial / Continente', body, '', { strip: false, wide: true });
+}
+
+// ---------- Garagem de Tuning Personalizada (Peças ★ PREMIUM por Continente) ----------
+function renderPremShop(contId, keep) {
+  GS.mode = 'career'; GS.genBar = 'career'; migrateCareer();
+  const cid = CONTINENTS[contId] ? contId : (GS.contId || 'america');
+  GS.contId = cid;
+  const ct = CONTINENTS[cid], C = CR();
+  if (!C.cars.length) {
+    gen(ct.tuner, ct.name + ' / Tuning Premium', '<p class="desc">Sua garagem está vazia. Compre um carro primeiro para instalar peças <span class="prem-badge">★ PREMIUM</span>.</p>',
+      `<button class="btn primary nav" data-act="toContDealer" data-id="${cid}">Ir às Concessionárias</button><button class="btn nav" data-act="toCont" data-id="${cid}">Voltar</button>`, { strip: false, wide: true });
+    return;
+  }
+  if (!GS.wsUid || !recOf(GS.wsUid)) GS.wsUid = C.cur || C.cars[0].uid;
+  stripRows(`<span class="note" style="align-self:center">${ct.tuner} (${ct.name}) · Peças exclusivas <span class="prem-badge">★ PREMIUM</span> válidas para qualquer carro da sua garagem.</span>`,
+    C.cars.map(r => { const sp = carById(r.id); const pc = premCount(r); return card({ id: r.uid, focus: 'pmPick', sel: r.uid === GS.wsUid, title: sp.model, l1: BRANDS[sp.brand].name, badge: pc ? '★' + pc : sp.cls, l2: Math.round(effSpec(sp, r).power * 1.36) + ' cv efetivos', r2: 'Estado ' + Math.round(condAvg(r) * 100) + '%', color: pc ? '#d49b1a' : ct.color, tip: BRANDS[sp.brand].name + ' ' + sp.model }); }).join(''));
+  const r = recOf(GS.wsUid), sp = carById(r.id), ef = effSpec(sp, r);
+  GS.carIdx = CARS.indexOf(sp); refreshGarageCar();
+  const parts = PREMIUM_PARTS.filter(p => p.cont === cid);
+  const listHtml = parts.map(p => {
+    const owned = !!(r.premium && r.premium[p.id]);
+    const pr = premPartPrice(p, sp);
+    return `<button class="btn prem nav ${owned ? 'dis' : ''}" data-act="buyPrem" data-id="${p.id}" data-tip="${p.desc}">
+      <span><img class="ico" src="${ASSETS.icons[p.icon]}" alt=""> ${p.name}<span class="prem-badge">★ PREMIUM</span><br><span class="r">${p.desc}</span></span>
+      <span class="r">${owned ? 'Instalada ★' : fmtMoney(pr)}</span>
+    </button>`;
+  }).join('');
+  setCrumb('Carreira / ' + ct.name + ' / ' + ct.tuner);
+  gen(ct.tuner, ct.name + ' · saldo ' + fmtMoney(C.money),
+    facts([['Carro selecionado', flagSvg(BRANDS[sp.brand].country) + ' ' + BRANDS[sp.brand].name + ' ' + sp.model], ['Potência efetiva', Math.round(ef.power * 1.36) + ' cv'], ['Peso', Math.round(ef.mass) + ' kg'], ['Peças ★ PREMIUM', premCount(r) + ' instaladas']]) +
+    '<div class="list">' + listHtml + '</div><p class="note" id="pmMsg"></p>',
+    `<button class="btn nav" data-act="toCont" data-id="${cid}">Voltar para ${ct.name}</button>`, { strip: true, keep, wide: true });
+}
+function buyPremPart(id) {
+  const C = CR(), r = recOf(GS.wsUid), sp = r && carById(r.id), p = PREMIUM_PARTS.find(x => x.id === id);
+  if (!r || !sp || !p) return;
+  r.premium = r.premium || {};
+  if (r.premium[p.id]) return;
+  const pr = premPartPrice(p, sp);
+  if (C.money < pr) { renderPremShop(p.cont, true); $('pmMsg').textContent = 'Saldo insuficiente: faltam ' + fmtMoney(pr - C.money) + '.'; return; }
+  C.money -= pr; r.premium[p.id] = 1;
+  advanceDay(1);
+  coachPush(`Peça ★ PREMIUM "${p.name}" instalada no seu ${BRANDS[sp.brand].name} ${sp.model}! Você vai sentir a diferença logo na primeira curva.`, 'Upgrade Premium ★');
+  blip(1200, 0.12, 'sine', 0.08); setChips(); renderPremShop(p.cont, true);
+  if ($('pmMsg')) $('pmMsg').textContent = p.name + ' ★ PREMIUM instalada com sucesso!';
+}
+
+// ---------- Calendário GT4 & Eventos Sazonais ----------
+function renderSeasonal() {
+  GS.mode = 'career'; GS.genBar = 'career'; migrateCareer();
+  const C = CR(), cal = calInfo(C.day), promos = seasonalPromos(C.day), seas = seasonalEvents(C.day);
+  const evBtns = seas.map(e => {
+    const done = !!C.seasonDone[e.id];
+    const extraTag = e.driftGoal ? `Solo · Meta ${e.driftGoal.toLocaleString('pt-BR')} pts` : `${TRACKS[trackIdx(e.track)].short} · ${e.laps} voltas`;
+    return `<button class="btn nav ${done ? 'sel' : ''}" data-act="seasPick" data-id="${e.id}">
+      <span><b>${e.name}</b><br><span class="r">${extraTag} · ${reqText(e.req)}</span></span>
+      <span class="r">${done ? 'Concluído ✓' : fmtMoney(e.prize[0])}</span>
+    </button>`;
+  }).join('');
+  const promoBtns = promos.map(p => {
+    const B = BRANDS[p.brand];
+    return `<button class="btn nav" data-act="toPromoBrand" data-id="${p.brand}">
+      <span>${flagSvg(B.country)} <b>${B.name}</b> (${CONTINENTS[p.cont].name})<span class="promo-badge">−${p.pct}%</span></span>
+      <span class="r">Ver concessionária</span>
+    </button>`;
+  }).join('');
+  const body = `
+    ${facts([
+      ['Data atual', cal.label],
+      ['Estação', cal.season.ico + ' ' + cal.season.name + ' (próxima em ' + cal.nextSeasonIn + ' dias)'],
+      ['Troca de semana', 'Em ' + cal.nextWeekIn + (cal.nextWeekIn === 1 ? ' dia' : ' dias') + ' (novos sazonais, promos e usados)']
+    ])}
+    <p class="desc">${cal.season.tip} Assim como no Gran Turismo 4, o calendário avança 1 dia a cada corrida, licença, compra ou preparação.</p>
+    <p class="note">Eventos Sazonais da Semana ${cal.weekInSeason}</p>
+    <div class="list">${evBtns}</div>
+    <p class="note">Promoções Sazonais nas Concessionárias</p>
+    <div class="list">${promoBtns}</div>`;
+  const btns = `<button class="btn nav" data-act="advDay"><span>Avançar 1 dia no calendário</span><span class="r">Dia ${cal.day} → ${cal.day + 1}</span></button><button class="btn primary nav" data-act="toCareer">Voltar ao Mapa Mundial</button>`;
+  setCrumb('Carreira / Calendário & Sazonais');
+  gen('Calendário & Sazonais', cal.short, body, btns, { strip: false, wide: true });
 }
 
 // ---------- Oficina ----------
@@ -6018,10 +6546,12 @@ function renderWorkshop(keep) {
   const pts = PARTS.map(p => { const l = r.parts[p.id] || 0, nx = l + 1;
     const fineHint = { ecu: ' · Nível 1+ libera ajuste de marchas no Paddock.', eng: ' · Estágio 2+ libera ajuste de marchas no Paddock.', sus: ' · Nível 2+ libera ajuste fino de suspensão no Paddock.', brk: ' · Nível 2+ libera balanço de freios no Paddock.', aero: ' · Nível 2+ libera ajuste de asa no Paddock.' }[p.id] || '';
     return `<button class="btn nav ${l >= 3 ? 'dis' : ''}" data-act="part" data-id="${p.id}" data-tip="${p.name}: ${p.lv.join(', ')}.${fineHint}"><span><img class="ico" src="${ASSETS.icons[p.icon]}" alt=""> ${p.name}<br><span class="r">${l ? 'Instalado: ' + p.lv[l - 1] : 'Original'}</span></span><span class="r">${l >= 3 ? 'Máximo' : p.lv[nx - 1] + ' · ' + fmtMoney(partPrice(p, nx, sp))}</span></button>`; }).join('');
+  const premList = PREMIUM_PARTS.filter(p => r.premium && r.premium[p.id]);
+  const premBox = premList.length ? `<p class="note">Peças especiais instaladas: ${premList.map(p => `<span class="prem-badge">★ ${p.name}</span>`).join(' ')}</p>` : '<p class="note">Visite as oficinas da América, Europa ou Ásia no Mapa Mundial para peças <span class="prem-badge">★ PREMIUM</span>.</p>';
   const all = SERVICES.reduce((a, s) => a + (r[s.key] < 0.995 ? servicePrice(s, sp) : 0), 0);
   gen(BRANDS[sp.brand].name + ' ' + sp.model, 'Oficina · saldo ' + fmtMoney(C.money),
     facts([['Potência efetiva', Math.round(ef.power * 1.36) + ' cv (original ' + Math.round(sp.power * 1.36) + ')'], ['Peso', Math.round(ef.mass) + ' kg'], ['Aderência', Math.round(ef.grip / sp.grip * 100) + '% da original'], ['Quilometragem', Math.round(r.km).toLocaleString('pt-BR') + ' km']]) +
-    '<p class="note">Manutenção</p>' + sv + (all ? `<button class="btn primary nav" data-act="serviceAll"><span>Revisão completa</span><span class="r">${fmtMoney(all)}</span></button>` : '') + '<p class="note">Peças de desempenho</p><div class="list">' + pts + '</div>' + '<p class="note" id="wsMsg"></p>', '', { strip: true, keep, wide: true });
+    premBox + '<p class="note">Manutenção</p>' + sv + (all ? `<button class="btn primary nav" data-act="serviceAll"><span>Revisão completa</span><span class="r">${fmtMoney(all)}</span></button>` : '') + '<p class="note">Peças de desempenho</p><div class="list">' + pts + '</div>' + '<p class="note" id="wsMsg"></p>', '', { strip: true, keep, wide: true });
 }
 function doService(id) {
   const C = CR(), r = recOf(GS.wsUid), sp = carById(r.id);
@@ -6034,15 +6564,15 @@ function buyPart(id) {
   const C = CR(), r = recOf(GS.wsUid), sp = carById(r.id), p = PARTS.find(x => x.id === id), l = (r.parts[id] || 0) + 1;
   if (l > 3) return; const pr = partPrice(p, l, sp);
   if (C.money < pr) { renderWorkshop(true); $('wsMsg').textContent = 'Saldo insuficiente: faltam ' + fmtMoney(pr - C.money) + '.'; return; }
-  C.money -= pr; r.parts[id] = l; persist(); blip(1100, 0.1, 'sine', 0.07); setChips(); renderWorkshop(true); $('wsMsg').textContent = p.name + ': ' + p.lv[l - 1] + ' instalado.';
+  C.money -= pr; r.parts[id] = l; advanceDay(1); blip(1100, 0.1, 'sine', 0.07); setChips(); renderWorkshop(true); $('wsMsg').textContent = p.name + ': ' + p.lv[l - 1] + ' instalado.';
 }
 
-// ---------- Seminovos ----------
+// ---------- Seminovos (ciclo semanal GT4) ----------
 function renderUsed(keep) {
-  GS.carCtx = 'used'; const list = usedMarket();
+  GS.carCtx = 'used'; const list = usedMarket(), cal = calInfo();
   if (!GS.usedSel || !list.find(u => u.key === GS.usedSel)) GS.usedSel = (list.find(u => !u.sold) || list[0]).key;
   document.body.classList.add('has-strip');
-  stripRows(`<span class="note" style="align-self:center">Seminovos do dia. A lista muda todos os dias. Carros usados precisam de oficina para render 100%.</span>`,
+  stripRows(`<span class="note" style="align-self:center">Seminovos da Semana ${cal.weekInSeason} (${cal.season.name}). O estoque renova em ${cal.nextWeekIn} ${cal.nextWeekIn === 1 ? 'dia' : 'dias'} do calendário!</span>`,
     list.map(u => card({ id: u.key, focus: 'usedPick', sel: u.key === GS.usedSel, dark: u.sold, title: u.spec.model, l1: BRANDS[u.spec.brand].name + ' · ' + u.spec.year, badge: u.spec.cls, l2: u.km.toLocaleString('pt-BR') + ' km · estado ' + Math.round((u.cond.oil + u.cond.tires + u.cond.align + u.cond.health) / 4 * 100) + '%', r2: u.sold ? 'Vendido' : fmtMoney(u.price), color: '#5a5a62', tip: BRANDS[u.spec.brand].name + ' ' + u.spec.model + '. Novo custa ' + fmtMoney(u.spec.price) + '.' })).join(''));
   const u = list.find(x => x.key === GS.usedSel); GS.carIdx = CARS.indexOf(u.spec); GS.usedItem = u;
   setCrumb('Carreira / Seminovos'); show('sCar', keep); renderCar(true);
@@ -6051,7 +6581,10 @@ function buyUsed() {
   const C = CR(), u = GS.usedItem; if (!u || u.sold) return;
   if (C.money < u.price) return;
   C.money -= u.price; const r = newRec(u.spec.id, Object.assign({ km: u.km }, u.cond)); C.cars.push(r); if (!C.cur) C.cur = r.uid;
-  const k = dayKey(); (C.usedBought[k] = C.usedBought[k] || []).push(u.key); persist(); setChips();
+  const k = calInfo().weekKey; (C.usedBought[k] = C.usedBought[k] || []).push(u.key);
+  advanceDay(1);
+  coachPush(`Boa compra nos Seminovos: ${BRANDS[u.spec.brand].name} ${u.spec.model}! Passe na Oficina Geral para deixar óleo, pneus e motor 100%.`, 'Seminovo na Garagem');
+  setChips();
   playReveal(u.spec, u.spec.color, 'Seminovo, ' + u.km.toLocaleString('pt-BR') + ' km. Leve à oficina antes de correr.', () => renderUsed(true));
 }
 
@@ -6269,13 +6802,14 @@ function saveTune(cfg, t) {
 }
 function tuneCaps(spec, rec) {
   const p = rec ? (rec.parts || {}) : null;
+  const pm = rec ? (rec.premium || {}) : null;
   const stock = spec.cls === 'S';
   const factoryRace = !rec && (spec.cls === 'A' || spec.cls === 'B');
   return {
-    gears: !spec.ev && (stock || (p ? ((p.ecu || 0) >= 1 || (p.eng || 0) >= 2) : spec.cls === 'A')),
-    sus: stock || (p ? (p.sus || 0) >= 2 : factoryRace),
-    brk: stock || (p ? (p.brk || 0) >= 2 : factoryRace),
-    aero: stock || (spec.downforce || 0) >= 0.35 || (p ? (p.aero || 0) >= 2 : false)
+    gears: !spec.ev && (stock || (p ? ((p.ecu || 0) >= 1 || (p.eng || 0) >= 2 || !!(pm && pm.pm_as_ecu)) : spec.cls === 'A')),
+    sus: stock || (p ? ((p.sus || 0) >= 2 || !!(pm && pm.pm_eu_sus)) : factoryRace),
+    brk: stock || (p ? ((p.brk || 0) >= 2 || !!(pm && pm.pm_eu_brk)) : factoryRace),
+    aero: stock || (spec.downforce || 0) >= 0.35 || (p ? ((p.aero || 0) >= 2 || !!(pm && pm.pm_eu_aero)) : false)
   };
 }
 function applyTuneToSpec(baseSpec, rec, tune) {
@@ -6613,15 +7147,30 @@ function resultHooks(R, pos, K) {
       title = ok ? 'Desafio de drift concluído' : 'Desafio de drift não concluído';
       extra.push(['Pontos de drift', ((K && K.driftScore) || 0).toLocaleString('pt-BR') + ' / ' + (it.driftGoal || 0).toLocaleString('pt-BR') + ' pts']);
     }
-    if (ok && !C.daily.done[it.id]) { C.daily.done[it.id] = true; C.money += it.reward; extra.push(['Desafio concluído', fmtMoney(it.reward)]); }
+    if (ok && !C.daily.done[it.id]) { C.daily.done[it.id] = true; C.money += it.reward; extra.push(['Desafio concluído', fmtMoney(it.reward)]); coachPush(`Mandou bem no desafio diário "${it.name}"! Recompensa de ${fmtMoney(it.reward)} creditada.`, 'Diário Concluído'); }
     else extra.push(['Objetivo', ok ? 'Concluído (recompensa já recebida hoje)' : 'Não concluído: ' + it.goal.toLowerCase()]);
     C.money += kudos; extra.push(['Bônus de kudos', fmtMoney(kudos)], ['Saldo', fmtMoney(C.money)]);
+    if (cfg.rec) advanceDay(1);
     btns.push(['toDaily', 'Voltar ao diário', true], ['restart', 'Tentar de novo']);
   } else if (R.ev) {
-    if (!R.paid) { R.paid = true; R.payMsgs = careerPayout(R.ev, pos, kudos); }
-    R.payMsgs.forEach(m => extra.push(m)); extra.push(['Saldo', fmtMoney(C.money)]);
-    btns.push(['resCareer', 'Voltar à carreira', true], ['restart', 'Correr de novo']);
+    const isDriftGoal = (R.ev.driftGoal || 0) > 0;
+    if (isDriftGoal) {
+      const ds = (K && K.driftScore) || 0, ok = ds >= R.ev.driftGoal;
+      title = ok ? R.ev.name + ': meta atingida!' : R.ev.name + ': meta não atingida';
+      extra.push(['Pontos de drift', ds.toLocaleString('pt-BR') + ' / ' + R.ev.driftGoal.toLocaleString('pt-BR') + ' pts']);
+      if (!R.paid) {
+        R.paid = true;
+        R.payMsgs = ok ? careerPayout(R.ev, 1, kudos) : [['Resultado', 'Meta de drift não atingida'], ['Bônus de kudos', fmtMoney(kudos)]];
+        if (!ok) { C.money += kudos; persist(); }
+      }
+    } else {
+      if (!R.paid) { R.paid = true; R.payMsgs = careerPayout(R.ev, pos, kudos); }
+    }
+    if (cfg.rec) advanceDay(1);
+    R.payMsgs.forEach(m => extra.push(m)); extra.push(['Calendário', calInfo().short], ['Saldo', fmtMoney(C.money)]);
+    btns.push([R.ev.seasonal ? 'toSeasonal' : R.ev.cont ? 'toCont:' + R.ev.cont : 'resCareer', R.ev.seasonal ? 'Eventos sazonais' : R.ev.cont ? 'Voltar para ' + CONTINENTS[R.ev.cont].name : 'Voltar à carreira', true], ['restart', 'Correr de novo']);
   }
+  if (cfg.cup && !cfg.arcadeCup && cfg.rec) advanceDay(1);
   if (cfg.rec) persist();
   return { extra, btns, title };
 }
@@ -6633,6 +7182,9 @@ function showTestResult(R) {
   let gotLic = false;
   const val = X.tg.score ? (r.score || 0) : r.time, better = (a, b) => X.tg.score ? a > b : a < b, fmtT = v => X.tg.score ? Math.round(v).toLocaleString('pt-BR') + ' pts' : fmtTime(v);
   if (r.medal && (!prev || rank[r.medal] > rank[prev.medal] || (r.medal === prev.medal && better(val, prev.time)))) { C.lic.tests[X.t.id] = { medal: r.medal, time: val }; gotLic = checkLicense(X.L); persist(); }
+  advanceDay(1);
+  if (gotLic) coachPush(`Sensacional! Você conquistou a ${X.L.name} e ganhou ${fmtMoney(X.L.reward)}! Novos eventos e campeonatos foram liberados no mapa.`, 'Licença Conquistada!');
+  else if (r.medal === 'ouro') coachPush(`Ouro em "${X.t.name}"! Pilotagem de alto nível!`, 'Medalha de Ouro');
   document.body.classList.toggle('failed', !r.medal);
   $('resTitle').innerHTML = r.medal ? `<span class="celebr">${trophyHtml(r.medal, 54)}</span>${MEDAL_NAME[r.medal]}: ${X.t.name}` : 'Prova não concluída';
   $('resTable').innerHTML = '';
@@ -6680,7 +7232,7 @@ function pitSound() {
 let curScr = null, navItems = [], navI = 0;
 const BAR = {
   main: [['career', 'helmet', 'Carreira', 'Compre carros, dispute eventos e suba de nível de piloto. Kudos viram dinheiro e pontos.'], ['modeRace', 'flag', 'Corrida rápida', 'Escolha carro, pista, clima, horário e até 17 adversários.'], ['toChamps', 'trophy', 'Campeonatos', 'Campeonatos por pontos prontos ou montados por você.'], ['modeTT', 'stopwatch', 'Time Trial', 'Voltas livres contra o carro fantasma da sua melhor volta.'], ['toDaily', 'pitboard', 'Diário', 'Corrida diária e desafios do dia, montados com os carros da sua garagem.'], ['toControls', 'wheel', 'Controles', 'Teclado, controle e toque: como dirigir, trocar marchas e pausar.'], ['toOptions', 'gear', 'Opções', 'Resolução, som, música, câmbio, direção no toque e salvar ou carregar progresso.']],
-  career: [['toEvents', 'trophy', 'Eventos', 'Eventos e copas da carreira, liberados aos poucos conforme o nível e as licenças.'], ['toLicenses', 'license', 'Licenças', 'Provas cronometradas de E a A. As licenças são exigidas pelos eventos.'], ['toGarage', 'wheel', 'Garagem', 'Seus carros: escolha o carro em uso, pinte ou venda.'], ['toWorkshop', 'wrench', 'Oficina', 'Óleo, revisão, alinhamento, calibragem e peças de desempenho.'], ['toDealer', 'money', 'Concessionária', 'Carros zero quilômetro de 40 marcas.'], ['toUsed', 'tire', 'Seminovos', 'Carros usados mais baratos, que precisam de oficina. A lista muda todo dia.'], ['toTitle', 'flag', 'Menu', 'Voltar ao menu principal.']],
+  career: [['toCareer', 'flag', 'Mapa', 'Mapa Mundial do Modo Carreira com América, Europa, Ásia e Calendário.'], ['toSeasonal', 'pitboard', 'Sazonais', 'Calendário GT4, eventos sazonais da semana e promoções nas concessionárias.'], ['toEvents', 'trophy', 'Eventos', 'Eventos e copas da carreira, liberados aos poucos conforme o nível e as licenças.'], ['toLicenses', 'license', 'Licenças', 'Provas cronometradas de E a A. As licenças são exigidas pelos eventos.'], ['toGarage', 'wheel', 'Garagem', 'Seus carros: escolha o carro em uso, pinte ou venda.'], ['toWorkshop', 'wrench', 'Oficina', 'Óleo, revisão, alinhamento, calibragem e peças de desempenho.'], ['toDealer', 'money', 'Concessionária', 'Carros zero quilômetro de 40 marcas com promoções sazonais.'], ['toTitle', 'arrows', 'Menu', 'Voltar ao menu principal.']],
   back: [['back', 'arrows', 'Voltar', 'Volta para a tela anterior.'], ['toTitle', 'flag', 'Menu', 'Voltar ao menu principal.']],
   none: []
 };
@@ -6697,7 +7249,8 @@ function setCrumb(t) { $('crumb').textContent = t || ''; }
 function setChips() {
   const C = CR(), chips = [];
   if (GS.mode === 'career' && GS.state === 'menu') {
-    chips.push(['money', fmtMoney(C.money)], ['helmet', 'Nível ' + levelOf(C.xp)], ['license', C.lic && C.lic.passed.length ? 'Licença ' + C.lic.passed[C.lic.passed.length - 1] : 'Sem licença'], ['trophy', 'Kudos ' + kudosAvg() + '/km']);
+    const cal = calInfo(C.day);
+    chips.push(['pitboard', `${cal.season.ico} Dia ${cal.day} · ${cal.season.name}`], ['money', fmtMoney(C.money)], ['helmet', 'Nível ' + levelOf(C.xp)], ['license', C.lic && C.lic.passed.length ? 'Licença ' + C.lic.passed[C.lic.passed.length - 1] : 'Sem licença'], ['trophy', 'Kudos ' + kudosAvg() + '/km']);
   }
   $('chips').innerHTML = chips.map(c => `<span class="chip"><img src="${ASSETS.icons[c[0]]}" alt=""><b>${c[1]}</b></span>`).join('');
 }
@@ -6719,7 +7272,7 @@ function show(id, keepFocus) {
   const el = $(id); el.classList.add('show');
   if (id !== 'sResults') document.body.classList.remove('failed');
   const pnl = el.querySelector('.panel');
-  if (pnl && !pnl.querySelector('.mobt')) { const t = document.createElement('button'); t.className = 'mobt'; t.textContent = 'Detalhes'; t.addEventListener('click', ev => { ev.stopPropagation(); pnl.classList.toggle('expanded'); t.textContent = pnl.classList.contains('expanded') ? 'Fechar' : 'Detalhes'; }); pnl.prepend(t); }
+  if (pnl && !pnl.classList.contains('map-panel') && !pnl.querySelector('.mobt')) { const t = document.createElement('button'); t.className = 'mobt'; t.textContent = 'Detalhes'; t.addEventListener('click', ev => { ev.stopPropagation(); pnl.classList.toggle('expanded'); t.textContent = pnl.classList.contains('expanded') ? 'Fechar' : 'Detalhes'; }); pnl.prepend(t); }
   if (pnl) { pnl.classList.remove('expanded'); const t = pnl.querySelector('.mobt'); if (t) t.textContent = 'Detalhes'; }
   collectNav(keepFocus);
   if (!keepFocus) el.querySelector('.panel').scrollTop = 0;
@@ -6805,7 +7358,11 @@ document.addEventListener('pointermove', e => {
 });
 
 // ---------- catálogo: marcas na primeira linha, modelos com specs e preço na segunda ----------
-function brandList() { return [...BRAND_ORDER_ALL, 'stock']; }
+function brandList() {
+  const all = [...BRAND_ORDER_ALL, 'stock'];
+  if (GS.carCtx === 'dealer' && GS.dealerCont) return all.filter(b => brandContinent(b) === GS.dealerCont);
+  return all;
+}
 function carLocked(S) {
   if (GS.carCtx === 'dealer') return !carUnlocked(S);
   if (GS.carCtx === 'garage') return false;
@@ -6813,7 +7370,12 @@ function carLocked(S) {
 }
 function openCatalog() {
   document.body.classList.add('has-strip');
-  if (GS.carCtx !== 'garage' && !GS.brand) GS.brand = CARS[GS.carIdx].brand;
+  const bl = brandList();
+  if (GS.carCtx !== 'garage' && (!GS.brand || !bl.includes(GS.brand))) {
+    GS.brand = bl.includes(CARS[GS.carIdx].brand) ? CARS[GS.carIdx].brand : bl[0];
+    const first = CARS.findIndex(c => c.brand === GS.brand);
+    if (first >= 0) GS.carIdx = first;
+  }
   renderCatalog();
   show('sCar'); renderCar();
 }
@@ -6823,20 +7385,26 @@ function renderCatalog() {
     $('rowA').innerHTML = `<span class="note" style="align-self:center">Sua garagem: ${CR().cars.length} ${CR().cars.length === 1 ? 'carro' : 'carros'}. Venda pela metade do preço.</span>`;
     $('rowB').innerHTML = CR().cars.map(c => modelCard(carById(c.id), CARS.indexOf(carById(c.id)), c.uid)).join('') || '<span class="note" style="align-self:center">Garagem vazia. Compre um carro na concessionária.</span>';
   } else {
-    $('rowA').innerHTML = brandList().map(b => `<button class="bt nav ${b === GS.brand ? 'sel' : ''}" data-g="s1" data-focus="brandPick" data-id="${b}" data-tip="${BRANDS[b].name} (${BRANDS[b].country}). ${BRANDS[b].origin}" title="${BRANDS[b].name}"><img src="${ASSETS.logos[BRANDS[b].logo]}" alt="${BRANDS[b].name}"></button>`).join('');
+    $('rowA').innerHTML = brandList().map(b => {
+      const B = BRANDS[b], pct = ctx === 'dealer' ? brandPromoPct(b) : 0;
+      return `<button class="bt nav ${b === GS.brand ? 'sel' : ''}" data-g="s1" data-focus="brandPick" data-id="${b}" data-tip="${B.name} (${B.country} · ${CONTINENTS[brandContinent(b)].name})${pct ? ' · PROMOÇÃO −' + pct + '%!' : ''}. ${B.origin}" title="${B.name} (${B.country})"><img src="${ASSETS.logos[B.logo]}" alt="${B.name}">${flagSvg(B.country, 'bt-flag')}${pct ? '<span class="bt-promo">−' + pct + '%</span>' : ''}</button>`;
+    }).join('');
     const list = CARS.map((c, i) => [c, i]).filter(([c]) => c.brand === GS.brand);
     $('rowB').innerHTML = list.map(([c, i]) => modelCard(c, i)).join('');
   }
-  setCrumb((ctx === 'dealer' ? 'Concessionária' : ctx === 'garage' ? 'Garagem' : GS.mode === 'tt' ? 'Time Trial' : 'Corrida rápida') + (ctx !== 'garage' ? ' / ' + BRANDS[GS.brand].name : ''));
+  const dLab = ctx === 'dealer' && GS.dealerCont ? 'Concessionária · ' + CONTINENTS[GS.dealerCont].name : ctx === 'dealer' ? 'Concessionária' : ctx === 'garage' ? 'Garagem' : GS.mode === 'tt' ? 'Time Trial' : 'Corrida rápida';
+  setCrumb(dLab + (ctx !== 'garage' ? ' / ' + BRANDS[GS.brand].name + ' (' + BRANDS[GS.brand].country + ')' : ''));
 }
 function modelCard(c, i, uid) {
   const lock = carLocked(c), own = GS.carCtx === 'dealer' && ownsModel(c.id);
   const cv = Math.round(c.power * 1.36);
-  const right = GS.carCtx === 'garage' ? (uid === CR().cur ? 'Em uso' : '') : GS.carCtx === 'dealer' ? (own ? 'Na garagem' : lock ? 'Nível ' + CLASS_LEVEL[c.cls] : fmtMoney(c.price)) : (lock ? 'Bloqueado' : fmtMoney(c.price));
+  const dp = GS.carCtx === 'dealer' ? dealerPrice(c) : { price: c.price, pct: 0 };
+  const rec = uid ? recOf(uid) : null;
+  const right = GS.carCtx === 'garage' ? (uid === CR().cur ? 'Em uso' : (premCount(rec) ? '★' + premCount(rec) : '')) : GS.carCtx === 'dealer' ? (own ? 'Na garagem' : lock ? 'Nível ' + CLASS_LEVEL[c.cls] : (dp.pct ? '−' + dp.pct + '% ' : '') + fmtMoney(dp.price)) : (lock ? 'Bloqueado' : fmtMoney(c.price));
   const sel = (uid ? uid === GS.garageUid : i === GS.carIdx) ? 'sel' : '';
   return `<button class="mc nav ${sel} ${lock ? 'lock' : ''} ${own ? 'own' : ''}" data-g="s2" data-focus="modelPick" data-id="${uid ? 'u' + uid : i}" data-tip="${BRANDS[c.brand].name} ${c.model}. ${c.story}">
     <b>${c.model}</b><span class="s"><span>${c.year} · ${{ FF: 'Dianteira', FR: 'Traseira', '4WD': 'Integral' }[c.drive]}</span><span class="cb">${c.cls}</span></span>
-    <span class="s"><span>${cv} cv · ${c.mass} kg</span><span class="p">${right}</span></span></button>`;
+    <span class="s"><span>${cv} cv · ${c.mass} kg</span><span class="p" ${dp.pct && !own && !lock ? 'style="color:#f0c040"' : ''}>${right}</span></span></button>`;
 }
 function pickBrand(b) {
   if (GS.brand === b) return;
@@ -6847,7 +7415,7 @@ function pickBrand(b) {
   GS.carIdx = list[0][1]; setCrumb(setCrumbText());
   collectNav(true); renderCar(true);
 }
-function setCrumbText() { return (GS.carCtx === 'dealer' ? 'Concessionária' : GS.mode === 'tt' ? 'Time Trial' : 'Corrida rápida') + ' / ' + BRANDS[GS.brand].name; }
+function setCrumbText() { return (GS.carCtx === 'dealer' ? (GS.dealerCont ? 'Concessionária · ' + CONTINENTS[GS.dealerCont].name : 'Concessionária') : GS.mode === 'tt' ? 'Time Trial' : 'Corrida rápida') + ' / ' + BRANDS[GS.brand].name + ' (' + BRANDS[GS.brand].country + ')'; }
 function pickModel(id) {
   if (String(id).startsWith('u')) { const uid = +String(id).slice(1); GS.garageUid = uid; GS.carIdx = CARS.indexOf(carById(CR().cars.find(c => c.uid === uid).id)); }
   else GS.carIdx = +id;
@@ -6862,20 +7430,32 @@ function toMenu(scr) {
   GS.state = 'menu'; applyRes(); if (scr) show(scr); refreshGarageCar();
 }
 function act(a, id) {
+  if (a && a.startsWith('toCont:')) { id = a.slice(7); a = 'toCont'; }
   switch (a) {
-    case 'toTitle': if (GS.state !== 'menu') { toMenu('sTitle'); } else show('sTitle'); setCrumb(''); renderTitle(); break;
+    case 'toTitle': GS.dealerCont = null; GS.evCont = null; if (GS.state !== 'menu') { toMenu('sTitle'); } else show('sTitle'); setCrumb(''); renderTitle(); break;
     case 'back': navBack(); break;
     case 'brandPick': pickBrand(id); break;
     case 'modelPick': pickModel(id); break;
     case 'freecam': enterFreeCam(); break;
-    case 'modeRace': GS.mode = 'race'; GS.carCtx = 'quick'; act('toBrands'); break;
-    case 'modeTT': GS.mode = 'tt'; GS.carCtx = 'quick'; act('toBrands'); break;
-    case 'career': GS.mode = 'career'; act('toCareer'); break;
-    case 'toCareer': migrateCareer(); GS.carCtx = 'career'; GS.mode = 'career'; if (GS.state !== 'menu') toMenu('sCareer'); else show('sCareer'); setCrumb('Carreira'); renderCareer(); setChips(); break;
-    case 'toEvents': GS.genBar = 'career'; renderEvents2(); break;
+    case 'modeRace': GS.dealerCont = null; GS.mode = 'race'; GS.carCtx = 'quick'; act('toBrands'); break;
+    case 'modeTT': GS.dealerCont = null; GS.mode = 'tt'; GS.carCtx = 'quick'; act('toBrands'); break;
+    case 'career': enterCareerSplash(); break;
+    case 'toCareer': migrateCareer(); GS.dealerCont = null; GS.evCont = null; GS.carCtx = 'career'; GS.mode = 'career'; if (GS.state !== 'menu') toMenu('sCareer'); else show('sCareer'); setCrumb('Modo Carreira · Mapa Mundial'); renderCareer(); setChips(); break;
+    case 'toCont': if (GS.state !== 'menu') toMenu(null); renderContinent(id); setChips(); break;
+    case 'toContDealer': GS.carCtx = 'dealer'; GS.dealerCont = id || GS.contId || null; GS.brand = null; act('toBrands'); break;
+    case 'toContEvents': GS.genBar = 'career'; renderEvents2(false, id || GS.contId || null); break;
+    case 'toPremShop': renderPremShop(id || GS.contId || 'america'); break;
+    case 'pmPick': GS.wsUid = +id; renderPremShop(GS.contId || 'america', true); break;
+    case 'buyPrem': buyPremPart(id); break;
+    case 'toSeasonal': if (GS.state !== 'menu') toMenu(null); renderSeasonal(); setChips(); break;
+    case 'seasPick': GS.evSel = id; renderEventPanel(); break;
+    case 'toPromoBrand': GS.carCtx = 'dealer'; GS.dealerCont = brandContinent(id); GS.brand = id; { const k = CARS.findIndex(c => c.brand === id); if (k >= 0) GS.carIdx = k; } act('toBrands'); break;
+    case 'advDay': advanceDay(1); blip(740, 0.05, 'sine', 0.05); setChips(); renderSeasonal(); break;
+    case 'coachNext': { const msgs = coachMessages(); GS.coachIdx = ((GS.coachIdx || 0) + 1) % Math.max(1, msgs.length); renderCoachBar(); blip(660, 0.04, 'sine', 0.04); break; }
+    case 'toEvents': GS.genBar = 'career'; GS.evCont = null; renderEvents2(false, null); break;
     case 'evPick': GS.evSel = id; document.querySelectorAll('#rowB .mc').forEach(x => x.classList.toggle('sel', x.dataset.id === id)); renderEventPanel(); break;
     case 'evCar': CR().cur = +id; persist(); renderEventPanel(); break;
-    case 'evGo': { const e = EVENTS2.find(x => x.id === GS.evSel), C = CR(); if (e.type === 'cup') { if (!C.cup || C.cup.id !== e.id) C.cup = cupStart(e, carById(curCar().id), C.cur); persist(); openPreRace(careerCfg(e, e.rounds[C.cup.round]), 'toEvents'); } else openPreRace(careerCfg(e), 'toEvents'); break; }
+    case 'evGo': { const e = EVENTS2.find(x => x.id === GS.evSel) || seasonalEvents().find(x => x.id === GS.evSel), C = CR(); if (!e) break; const backAct = e.seasonal ? 'toSeasonal' : e.cont ? 'toCont:' + e.cont : 'toEvents'; if (e.type === 'cup') { if (!C.cup || C.cup.id !== e.id) C.cup = cupStart(e, carById(curCar().id), C.cur); persist(); openPreRace(careerCfg(e, e.rounds[C.cup.round]), backAct); } else openPreRace(careerCfg(e), backAct); break; }
     case 'cupNext': { const cup = GS.race && GS.race.cfg.cup; if (!cup) break; if (GS.race.cfg.arcadeCup) openPreRace(champCfg(cup.def, cup), 'toChamps'); else { const C = CR(); if (!C.cup) break; openPreRace(careerCfg(C.cup.def, C.cup.def.rounds[C.cup.round]), 'toEvents'); } break; }
     case 'toLicenses': if (GS.state !== 'menu') toMenu(null); GS.genBar = 'career'; GS.mode = 'career'; renderLicenses(); break;
     case 'licPick': GS.licSel = id; GS.testSel = null; renderLicenses(true); break;
@@ -6904,8 +7484,8 @@ function act(a, id) {
     case 'soon': break;
     case 'paintBuy': { const C = CR(), r = recOf(GS.garageUid), S = CARS[GS.carIdx], pr = PAINT_PRICE[S.cls] || 3000; if (r && GS.paintPreview && C.money >= pr) { C.money -= pr; r.paint = GS.paintPreview; GS.paintPreview = null; persist(); setChips(); blip(1100, 0.1, 'sine', 0.07); renderCar(true); $('carMsg').textContent = 'Pintura feita.'; } break; }
     case 'toGarage': GS.paintPreview = null; renderGarage(); break;
-    case 'toDealer': GS.carCtx = 'dealer'; GS.brand = GS.brand || CARS[GS.carIdx].brand; act('toBrands'); break;
-    case 'buy': { const S = CARS[GS.carIdx], C = CR(); if (C.money >= S.price && carUnlocked(S) && kudosOk(S) && !ownsModel(S.id)) { C.money -= S.price; const r = newRec(S.id); r.paint = SAVE.paint[S.id] || null; C.cars.push(r); if (!C.cur) C.cur = r.uid; persist(); setChips(); playReveal(S, r.paint || S.color, 'Zero quilômetro. Já está na sua garagem.', () => openCatalog()); } break; }
+    case 'toDealer': GS.carCtx = 'dealer'; GS.dealerCont = null; GS.brand = GS.brand || CARS[GS.carIdx].brand; act('toBrands'); break;
+    case 'buy': { const S = CARS[GS.carIdx], C = CR(), dp = dealerPrice(S); if (C.money >= dp.price && carUnlocked(S) && kudosOk(S) && !ownsModel(S.id)) { C.money -= dp.price; const r = newRec(S.id); r.paint = SAVE.paint[S.id] || null; C.cars.push(r); if (!C.cur) C.cur = r.uid; advanceDay(1); coachPush(`Parabéns pelo novo ${BRANDS[S.brand].name} ${S.model}${dp.pct ? ' (com ' + dp.pct + '% de desconto sazonal!)' : ''}! Agora bora estrear esse carro nos eventos da ${CONTINENTS[brandContinent(S.brand)].name}!`, 'Carro Novo!'); setChips(); playReveal(S, r.paint || S.color, 'Zero quilômetro. Já está na sua garagem.', () => openCatalog()); } break; }
     case 'use': { const C = CR(); const own = GS.carCtx === 'garage' ? C.cars.find(c => c.uid === GS.garageUid) : C.cars.find(c => c.id === CARS[GS.carIdx].id); if (own) { C.cur = own.uid; persist(); renderCatalog(); collectNav(true); renderCar(true); $('carMsg').textContent = 'Este é agora o seu carro na carreira.'; } break; }
     case 'sell': { const C = CR(), k = C.cars.findIndex(c => c.uid === GS.garageUid); if (k >= 0) { const S = carById(C.cars[k].id); C.money += Math.round(S.price * 0.5); if (C.cur === C.cars[k].uid) C.cur = null; C.cars.splice(k, 1); if (!C.cur && C.cars.length) C.cur = C.cars[0].uid; GS.garageUid = null; persist(); setChips(); if (C.cars.length) renderGarage(); else act('toCareer'); } break; }
     case 'toSave': show('sSave'); setCrumb('Opções / Progresso'); renderSyncUI(); $('saveOut').value = exportCode(); $('saveMsg').textContent = 'Tamanho do código: ' + $('saveOut').value.length.toLocaleString('pt-BR') + ' caracteres.'; break;
@@ -6949,7 +7529,8 @@ function paintOf(i) {
 function renderCar(keep) {
   const S = CARS[GS.carIdx], B = BRANDS[S.brand], D = derive(S);
   GS.brand = S.brand;
-  $('cCrumb').textContent = B.name + ', ' + B.country;
+  const flg = flagSvg(B.country), contName = CONTINENTS[brandContinent(S.brand)].name;
+  $('cCrumb').innerHTML = `${flg} ${B.name} · ${B.country} (${contName})`;
   $('cBrand').textContent = B.name + ', ' + S.year;
   $('cModel').textContent = S.model;
   $('cCls').textContent = S.cls; $('cCls').title = CLASS_INFO[S.cls];
@@ -6980,21 +7561,24 @@ function renderCar(keep) {
   const dis = t => `<button class="btn dis nav">${t}</button>`;
   $('carMsg').textContent = '';
   if (ctx === 'dealer') {
-    $('cCrumb').textContent = 'Concessionária / ' + B.name;
+    const dp = dealerPrice(S);
+    $('cCrumb').innerHTML = `Concessionária / ${flg} ${B.name} (${B.country})${dp.pct ? '<span class="promo-badge">−' + dp.pct + '% PROMO</span>' : ''}`;
     if (ownsModel(S.id)) { btns.push(`<button class="btn primary nav" data-act="use">Usar na carreira</button>`); $('carMsg').textContent = 'Este carro já está na sua garagem.'; }
     else if (!carUnlocked(S)) btns.push(dis('Disponível no nível ' + CLASS_LEVEL[S.cls] + ' de piloto'));
     else if (!kudosOk(S)) btns.push(dis('Exige média de kudos ' + KUDOS_REQ[S.id] + '/km<span class="r">a sua é ' + kudosAvg() + '</span>'));
-    else if (C.money < S.price) btns.push(dis('Comprar por ' + fmtMoney(S.price) + '<span class="r">faltam ' + fmtMoney(S.price - C.money) + '</span>'));
-    else btns.push(`<button class="btn primary nav" data-act="buy">Comprar por ${fmtMoney(S.price)}<span class="r">saldo ${fmtMoney(C.money)}</span></button>`);
+    else if (C.money < dp.price) btns.push(dis('Comprar por ' + fmtMoney(dp.price) + '<span class="r">faltam ' + fmtMoney(dp.price - C.money) + '</span>'));
+    else btns.push(`<button class="btn primary nav" data-act="buy">Comprar por ${fmtMoney(dp.price)}${dp.pct ? ' (era ' + fmtMoney(dp.base) + ')' : ''}<span class="r">saldo ${fmtMoney(C.money)}</span></button>`);
+    if (dp.pct && !ownsModel(S.id)) $('carMsg').textContent = `Promoção sazonal da semana: ${dp.pct}% de desconto nos modelos ${B.name}!`;
   } else if (ctx === 'garage') {
-    $('cCrumb').textContent = 'Garagem';
-    btns.push(C.cur === GS.garageUid ? dis('Carro em uso na carreira') : `<button class="btn primary nav" data-act="use">Usar este carro</button>`);
     const rr = recOf(GS.garageUid);
+    const pc = premCount(rr);
+    $('cCrumb').innerHTML = `Garagem / ${flg} ${B.name}${pc ? '<span class="prem-badge">★ ' + pc + ' PREMIUM</span>' : ''}`;
+    btns.push(C.cur === GS.garageUid ? dis('Carro em uso na carreira') : `<button class="btn primary nav" data-act="use">Usar este carro</button>`);
     if (GS.paintPreview && rr && GS.paintPreview !== rr.paint) btns.push(CR().money >= (PAINT_PRICE[S.cls] || 3000) ? `<button class="btn primary nav" data-act="paintBuy">Pintar de ${colorName(S, GS.paintPreview) || 'nova cor'}<span class="r">${fmtMoney(PAINT_PRICE[S.cls] || 3000)}</span></button>` : dis('Pintura custa ' + fmtMoney(PAINT_PRICE[S.cls] || 3000)));
     if (rr) btns.push(`<button class="btn nav" data-act="toWorkshop"><span>Levar à oficina</span><span class="r">estado ${Math.round(condAvg(rr) * 100)}%, ${Math.round(rr.km).toLocaleString('pt-BR')} km</span></button>`);
     btns.push(`<button class="btn nav" data-act="sell">Vender por ${fmtMoney(S.price * 0.5 * (rr ? 0.6 + 0.4 * condAvg(rr) : 1))}</button>`);
   } else if (ctx === 'used') {
-    const u = GS.usedItem; $('cCrumb').textContent = 'Seminovos / ' + B.name;
+    const u = GS.usedItem; $('cCrumb').innerHTML = `Seminovos / ${flg} ${B.name} (${B.country})`;
     if (u) { $('carMsg').textContent = 'Seminovo com ' + u.km.toLocaleString('pt-BR') + ' km. Óleo ' + Math.round(u.cond.oil * 100) + '%, pneus ' + Math.round(u.cond.tires * 100) + '%, alinhamento ' + Math.round(u.cond.align * 100) + '%, motor ' + Math.round(u.cond.health * 100) + '%. Novo custa ' + fmtMoney(S.price) + '.';
       btns.push(u.sold ? dis('Vendido') : CR().money >= u.price ? `<button class="btn primary nav" data-act="buyUsed">Comprar por ${fmtMoney(u.price)}<span class="r">saldo ${fmtMoney(CR().money)}</span></button>` : dis('Comprar por ' + fmtMoney(u.price) + '<span class="r">faltam ' + fmtMoney(u.price - CR().money) + '</span>')); }
   } else {
@@ -7009,15 +7593,91 @@ function renderTitle() {
   const rows = [['Carros', CARS.length.toLocaleString('pt-BR') + ' em ' + BRAND_ORDER_ALL.length + ' marcas'], ['Pistas', TRACKS.length + ' (de 23 previstas)'], ['Carreira', owned ? owned + (owned === 1 ? ' carro' : ' carros') + ', ' + fmtMoney(CR().money) : 'não iniciada'], ['Câmbio', SAVE.opts.trans ? 'Manual' : 'Automático']];
   $('tStats').innerHTML = rows.map(r => `<span class="k">${r[0]}</span><span></span><span class="v">${r[1]}</span>`).join('');
 }
+function enterCareerSplash() {
+  migrateCareer();
+  const sp = $('careerSplash'), bar = $('csBar'), cal = calInfo();
+  if (!sp) { act('toCareer'); return; }
+  const msgs = coachMessages();
+  if ($('csCal')) $('csCal').textContent = cal.label + ' — Preparando Mapa Mundial';
+  if ($('csTip')) $('csTip').textContent = 'Beto Tavares: "' + (msgs[0] ? msgs[0].text : 'Bem-vindo ao Modo Carreira!') + '"';
+  bar.style.transition = 'none'; bar.style.width = '0%';
+  sp.classList.add('show');
+  void bar.offsetWidth;
+  bar.style.transition = ''; bar.style.width = '100%';
+  blip(520, 0.08, 'sine', 0.05);
+  setTimeout(() => {
+    act('toCareer');
+    setTimeout(() => { sp.classList.remove('show'); }, 220);
+  }, 820);
+}
+function renderCoachBar() {
+  const msgs = coachMessages();
+  const idx = clamp(GS.coachIdx || 0, 0, Math.max(0, msgs.length - 1));
+  const m = msgs[idx] || { tag: 'Chefe de Equipe', text: 'Bem-vindo ao Modo Carreira!' };
+  if ($('crCoachAva') && !$('crCoachAva').innerHTML) $('crCoachAva').innerHTML = COACH_SVG;
+  if ($('crCoachRole')) $('crCoachRole').textContent = `${m.tag} (${idx + 1}/${msgs.length})`;
+  if ($('crCoachTxt')) $('crCoachTxt').textContent = m.text;
+}
 function renderCareer() {
-  const C = CR(), lvl = levelOf(C.xp), nx = LEVELS[lvl], cur = curCar();
+  migrateCareer();
+  const C = CR(), lvl = levelOf(C.xp), nx = LEVELS[lvl], cur = curCar(), cal = calInfo(C.day);
   const won = EVENTS2.filter(e => C.done[e.id] === 1).length;
-  const rows = [['Créditos', fmtMoney(C.money)], ['Nível de piloto', lvl + (nx ? ' (' + C.xp.toLocaleString('pt-BR') + ' de ' + nx.toLocaleString('pt-BR') + ' pontos)' : ' (máximo)')],
-    ['Carro atual', cur ? BRANDS[carById(cur.id).brand].name + ' ' + carById(cur.id).model : 'Nenhum'], ['Garagem', C.cars.length + (C.cars.length === 1 ? ' carro' : ' carros')], ['Vitórias', won + ' de ' + EVENTS2.length + ' eventos']];
-  $('crStats').innerHTML = rows.map(r => `<span class="k">${r[0]}</span><span></span><span class="v">${r[1]}</span>`).join('');
-  const base = LEVELS[lvl - 1] || 0; $('crXp').firstElementChild.style.width = (nx ? clamp((C.xp - base) / (nx - base), 0, 1) * 100 : 100) + '%';
-  $('crNote').textContent = !C.cars.length ? 'Compre seu primeiro carro na concessionária. Um classe E basta para a Copa Popular.' : 'Kudos viram créditos e pontos de piloto. Subir de nível libera eventos e carros mais rápidos.';
-  if (cur) { GS.carIdx = CARS.indexOf(carById(cur.id)); refreshGarageCar(); }
+  const promos = seasonalPromos(C.day), seas = seasonalEvents(C.day);
+  const seasLeft = seas.filter(e => !C.seasonDone[e.id]).length;
+  const base = LEVELS[lvl - 1] || 0;
+  const xpPct = Math.round((nx ? clamp((C.xp - base) / (nx - base), 0, 1) : 1) * 100);
+  if ($('crCalMain')) $('crCalMain').textContent = `${cal.season.ico} Ano ${cal.year} · ${cal.season.name} · Dia ${cal.day}`;
+  if ($('crCalSub')) $('crCalSub').textContent = `Semana ${cal.weekInSeason} · próx. em ${cal.nextWeekIn}d`;
+  const licHtml = LIC_ORDER.map(l => `<span class="licb ${C.lic.passed.includes(l) ? 'on' : ''}">${l}</span>`).join('');
+  $('crStats').innerHTML = `<span><b>${fmtMoney(C.money)}</b></span><span>Nível <b>${lvl}</b><span class="ms-xp"><i style="width:${xpPct}%"></i></span></span><span>Licenças ${licHtml}</span><span>Vitórias <b>${won}/${EVENTS2.length}</b></span>`;
+  const contPromo = cid => promos.find(p => p.cont === cid);
+  const contNode = (cid, cls) => {
+    const ct = CONTINENTS[cid], pr = contPromo(cid);
+    const evs = EVENTS2.filter(e => e.cont === cid), w = evs.filter(e => C.done[e.id] === 1).length;
+    const flgs = ct.countries.slice(0, 5).map(c => flagSvg(c)).join('');
+    return `<button class="mnode nav ${cls}" data-act="toCont" data-id="${cid}" data-tip="${ct.name}: concessionárias, ${evs.length} eventos exclusivos e ${ct.tuner} (peças ★ PREMIUM).">
+      <div class="mn-top"><span class="mn-t">${ct.name}</span>${pr ? `<span class="mn-badge gold">−${pr.pct}% ${BRANDS[pr.brand].name}</span>` : `<span class="mn-badge">${w}/${evs.length}</span>`}</div>
+      <div class="mn-s">${ct.tuner} ★ · ${evs.length} eventos</div>
+      <div class="mn-flags">${flgs}</div>
+    </button>`;
+  };
+  const curSp = cur ? carById(cur.id) : null;
+  const nodes = [
+    // Linha 1: Licenças | Europa | Seminovos
+    `<button class="mnode nav" data-act="toLicenses" data-tip="Centro de Licenças (E até A). Conquiste licenças para liberar campeonatos maiores.">
+      <div class="mn-top"><span class="mn-t"><img src="${ASSETS.icons.license}" alt="">Centro de Licenças</span><span class="mn-badge">${C.lic.passed.length}/5</span></div>
+      <div class="mn-s">Provas E, D, C, B e A</div>
+    </button>`,
+    contNode('europa', 'cont-eu'),
+    `<button class="mnode nav" data-act="toUsed" data-tip="Loja de Seminovos: estoque renovado a cada semana do calendário GT4.">
+      <div class="mn-top"><span class="mn-t"><img src="${ASSETS.icons.tire}" alt="">Seminovos</span><span class="mn-badge">Sem. ${cal.weekInSeason}</span></div>
+      <div class="mn-s">Renova em ${cal.nextWeekIn} ${cal.nextWeekIn === 1 ? 'dia' : 'dias'}</div>
+    </button>`,
+    // Linha 2: América | Minha Garagem (HUB) | Ásia
+    contNode('america', 'cont-am'),
+    `<button class="mnode nav hub" data-act="toGarage" data-tip="Minha Garagem: escolha, pinte ou gerencie seus carros.">
+      <div class="mn-top"><span class="mn-t"><img src="${ASSETS.icons.wheel}" alt="">Minha Garagem</span><span class="mn-badge red">${C.cars.length} ${C.cars.length === 1 ? 'carro' : 'carros'}</span></div>
+      <div class="mn-s">${curSp ? flagSvg(BRANDS[curSp.brand].country) + ' ' + BRANDS[curSp.brand].name + ' ' + curSp.model + (premCount(cur) ? ' ★' + premCount(cur) : '') : 'Compre seu 1º carro em um continente!'}</div>
+    </button>`,
+    contNode('asia', 'cont-as'),
+    // Linha 3: Calendário & Sazonais | Eventos & Copas | Oficina Geral
+    `<button class="mnode nav seas" data-act="toSeasonal" data-tip="Calendário Mundial e Eventos Sazonais da semana, com promoções nas concessionárias.">
+      <div class="mn-top"><span class="mn-t"><img src="${ASSETS.icons.pitboard}" alt="">Sazonais &amp; Calendário</span><span class="mn-badge gold">${seasLeft} ${seasLeft === 1 ? 'ativo' : 'ativos'}</span></div>
+      <div class="mn-s">${cal.season.ico} ${cal.season.name} · ${promos.length} promoções</div>
+    </button>`,
+    `<button class="mnode nav" data-act="toEvents" data-tip="Todos os eventos e campeonatos mundiais da carreira.">
+      <div class="mn-top"><span class="mn-t"><img src="${ASSETS.icons.trophy}" alt="">Eventos &amp; Copas</span><span class="mn-badge">${won}/${EVENTS2.length}</span></div>
+      <div class="mn-s">${C.cup ? 'Copa ativa: ' + C.cup.def.name : 'Corridas, copas e endurance'}</div>
+    </button>`,
+    `<button class="mnode nav" data-act="toWorkshop" data-tip="Oficina Geral: manutenção de óleo, pneus, alinhamento, motor e peças padrão.">
+      <div class="mn-top"><span class="mn-t"><img src="${ASSETS.icons.wrench}" alt="">Oficina Geral</span><span class="mn-badge">${cur ? Math.round(condAvg(cur) * 100) + '%' : '–'}</span></div>
+      <div class="mn-s">Revisão e preparação base</div>
+    </button>`
+  ];
+  $('crMapNodes').innerHTML = nodes.join('');
+  renderCoachBar();
+  collectNav(true);
+  if (curSp) { GS.carIdx = CARS.indexOf(curSp); refreshGarageCar(); }
 }
 function renderGarage() { GS.carCtx = 'garage'; const C = CR(); if (!GS.garageUid || !C.cars.some(c => c.uid === GS.garageUid)) GS.garageUid = C.cur || (C.cars[0] && C.cars[0].uid); if (GS.garageUid) GS.carIdx = CARS.indexOf(carById(C.cars.find(c => c.uid === GS.garageUid).id)); openCatalog(); }
 function setPaint(c) { if (GS.carCtx === 'garage') { GS.paintPreview = c; renderCar(true); return; } if (GS.carCtx === 'used') return; SAVE.paint[CARS[GS.carIdx].id] = c; persist(); renderCar(true); }
